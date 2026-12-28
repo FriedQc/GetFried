@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -423,7 +423,7 @@
       <div class="user-info">
         <div class="user-avatar" id="user-avatar">FR</div>
         <div class="user-meta">
-          <div class="user-name" id="display-name">Fried</div>
+          <div class="user-name" id="display-name"></div>
           <div class="user-sub" id="user-sub">Hors ligne</div>
         </div>
       </div>
@@ -541,7 +541,7 @@
       </div>
       <div class="field">
         <label for="username">Ton pseudo</label>
-        <input id="username" type="text" value="Fried" />
+        <input id="username" type="text" value="" />
       </div>
       <div class="field">
         <label for="avatar-input">Ta photo de profil</label>
@@ -1535,5 +1535,93 @@
       addChatMessage(room.localParticipant.identity, text); chatInput.value = '';
     };
   </script>
+
+
+<div id="gf-onboarding" style="position:fixed;inset:0;z-index:99999;background:rgba(10,10,16,.92);display:none;align-items:center;justify-content:center;padding:16px;">
+<div style="width:100%;max-width:380px;background:#181822;border:1px solid #2e2e42;border-radius:14px;padding:20px;color:#fff;font-family:system-ui,sans-serif;">
+<h3 style="margin:0 0 6px;font-size:1.15rem;">Créer ton profil Get Fried</h3>
+<p style="margin:0 0 14px;font-size:.9rem;color:#b8b8cc;">Première visite sur cet appareil : choisis ton pseudo et une photo optionnelle.</p>
+<label style="display:block;font-size:.85rem;margin-bottom:4px;">Pseudo</label>
+<input id="gf-modal-name" type="text" maxlength="24" placeholder="Ex. Alex" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #3a3a52;background:#101018;color:#fff;margin-bottom:12px;" />
+<label style="display:block;font-size:.85rem;margin-bottom:4px;">Photo de profil (optionnel)</label>
+<input id="gf-modal-avatar" type="file" accept="image/*" style="width:100%;margin-bottom:14px;font-size:.85rem;" />
+<button id="gf-modal-save" type="button" style="width:100%;padding:11px;border:0;border-radius:8px;background:#ea580c;color:#fff;font-weight:700;cursor:pointer;">Enregistrer et entrer</button>
+</div>
+</div>
+<script>
+(function () {
+const devId = localStorage.getItem("gf_device_id") || crypto.randomUUID();
+localStorage.setItem("gf_device_id", devId);
+
+const modal = document.getElementById("gf-onboarding");
+const nameInput = document.getElementById("gf-modal-name");
+const avatarInput = document.getElementById("gf-modal-avatar");
+const saveBtn = document.getElementById("gf-modal-save");
+const inp = document.getElementById("username");
+const disp = document.getElementById("display-name");
+
+let avatarData = localStorage.getItem("gf_avatar") || "";
+
+function applyProfile(name) {
+const clean = (name || "").trim().slice(0, 24);
+if (inp) inp.value = clean;
+if (disp) disp.textContent = clean;
+if (clean) localStorage.setItem("gf_username", clean);
+}
+
+function openModal() {
+if (!modal) return;
+if (nameInput) nameInput.value = "";
+modal.style.display = "flex";
+setTimeout(() => nameInput && nameInput.focus(), 50);
+}
+
+if (avatarInput) {
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files && avatarInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 128; canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 128, 128);
+      avatarData = canvas.toDataURL("image/jpeg", 0.75);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+}
+
+if (saveBtn) {
+saveBtn.addEventListener("click", () => {
+  const clean = (nameInput && nameInput.value || "").trim().slice(0, 24);
+  if (!clean) { nameInput && nameInput.focus(); return; }
+  localStorage.setItem("gf_profile_done", "1");
+  if (avatarData) localStorage.setItem("gf_avatar", avatarData);
+  applyProfile(clean);
+  modal.style.display = "none";
+});
+}
+
+if (inp) {
+inp.addEventListener("change", () => applyProfile(inp.value));
+}
+
+const done = localStorage.getItem("gf_profile_done") === "1";
+const saved = (localStorage.getItem("gf_username") || "").trim();
+if (!done || !saved) {
+applyProfile("");
+openModal();
+} else {
+applyProfile(saved);
+}
+})();
+</script>
 </body>
 </html>
+
+
