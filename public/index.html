@@ -1623,121 +1623,246 @@ applyProfile(saved);
 </script>
 
 
+
 <!-- GF_RESPONSIVE_SUITE -->
 <style>
-*, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
-img, video, canvas { max-width: 100%; height: auto; }
-.gf-mobile-tabs { display: none; }
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  img, video, canvas { max-width: 100%; height: auto; }
+  .gf-mobile-tabs { display: none; }
 
-/* Paysage cellulaire : legere mise a l'echelle pour eviter l'effet trop zoome */
-@media (orientation: landscape) and (max-height: 540px) {
-html { font-size: 13px; }
-body {
-  zoom: 0.85;
-  padding-bottom: 56px;
-}
-.topbar, .header, .room-header {
-  gap: 4px !important;
-  font-size: 0.85rem !important;
-}
-.gf-mobile-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 99990;
-  background: #14141d; border-top: 1px solid #2b2b3d;
-}
-.gf-mobile-tabs button {
-  border: 0; background: transparent; color: #c7c7db;
-  font-weight: 600; font-size: 0.82rem; cursor: pointer;
-}
-.gf-mobile-tabs button[aria-pressed="true"] {
-  color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
-}
-}
+  @media (orientation: landscape) and (max-height: 540px) {
+    html { font-size: 13px; }
+    body { zoom: 0.85; padding-bottom: 52px; }
+    .gf-mobile-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 99990;
+      background: #14141d; border-top: 1px solid #2b2b3d;
+    }
+    .gf-mobile-tabs button {
+      border: 0; background: transparent; color: #c7c7db;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .gf-mobile-tabs button[aria-pressed="true"] {
+      color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
+    }
+  }
 
-/* Portrait cellulaire */
-@media (max-width: 900px) and (orientation: portrait), (max-width: 767px) {
-body { padding-bottom: 64px; }
-header, .topbar, .header, .room-header, [class*="topbar"], [class*="header"] {
-  display: flex !important; flex-wrap: wrap !important; align-items: center !important;
-  gap: 6px !important; width: 100% !important; max-width: 100% !important;
-  height: auto !important; min-height: 48px !important; overflow: visible !important;
-  position: relative !important; z-index: 20 !important;
-}
-.gf-mobile-tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 99990;
-  background: #14141d; border-top: 1px solid #2b2b3d;
-}
-.gf-mobile-tabs button {
-  border: 0; background: transparent; color: #c7c7db;
-  font-weight: 600; font-size: 0.9rem; cursor: pointer;
-}
-.gf-mobile-tabs button[aria-pressed="true"] {
-  color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
-}
-body[data-gf-view="channels"] [class*="stage"],
-body[data-gf-view="channels"] [class*="video"],
-body[data-gf-view="channels"] [class*="chat"],
-body[data-gf-view="channels"] [class*="right"] { display: none !important; }
-body[data-gf-view="channels"] aside, body[data-gf-view="channels"] nav,
-body[data-gf-view="channels"] [class*="sidebar"], body[data-gf-view="channels"] [class*="server"],
-body[data-gf-view="channels"] [class*="guild"], body[data-gf-view="channels"] [class*="channel"],
-body[data-gf-view="channels"] [class*="drawer"], body[data-gf-view="channels"] [class*="nav"] {
-  display: flex !important; flex-direction: column !important; visibility: visible !important;
-  opacity: 1 !important; width: 100% !important; max-width: 100% !important;
-  position: static !important; left: 0 !important; transform: none !important;
-}
-body[data-gf-view="stage"] aside, body[data-gf-view="stage"] nav,
-body[data-gf-view="stage"] [class*="sidebar"], body[data-gf-view="stage"] [class*="server"],
-body[data-gf-view="stage"] [class*="guild"], body[data-gf-view="stage"] [class*="channel"],
-body[data-gf-view="stage"] [class*="chat"], body[data-gf-view="stage"] [class*="right"] { display: none !important; }
-body[data-gf-view="chat"] aside, body[data-gf-view="chat"] nav,
-body[data-gf-view="chat"] [class*="sidebar"], body[data-gf-view="chat"] [class*="server"],
-body[data-gf-view="chat"] [class*="guild"], body[data-gf-view="chat"] [class*="channel"],
-body[data-gf-view="chat"] [class*="stage"], body[data-gf-view="chat"] [class*="video"] { display: none !important; }
-body[data-gf-view="chat"] [class*="chat"], body[data-gf-view="chat"] [class*="right"] {
-  display: flex !important; flex-direction: column !important;
-  width: 100% !important; max-width: 100% !important; height: calc(100dvh - 120px) !important;
-}
-}
+  @media (max-width: 900px) and (orientation: portrait), (max-width: 767px) {
+    body { padding-bottom: 64px; }
+    header, .topbar, .header, .room-header, [class*="topbar"], [class*="header"] {
+      display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+      gap: 6px !important; width: 100% !important; max-width: 100% !important;
+      height: auto !important; min-height: 48px !important; overflow: visible !important;
+      position: relative !important; z-index: 20 !important;
+    }
+    .gf-mobile-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 99990;
+      background: #14141d; border-top: 1px solid #2b2b3d;
+    }
+    .gf-mobile-tabs button {
+      border: 0; background: transparent; color: #c7c7db;
+      font-weight: 600; font-size: 0.92rem; cursor: pointer;
+    }
+    .gf-mobile-tabs button[aria-pressed="true"] {
+      color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
+    }
+    body[data-gf-view="channels"] aside,
+    body[data-gf-view="channels"] nav,
+    body[data-gf-view="channels"] [class*="sidebar"],
+    body[data-gf-view="channels"] [class*="server"],
+    body[data-gf-view="channels"] [class*="guild"],
+    body[data-gf-view="channels"] [class*="channel"],
+    body[data-gf-view="channels"] [class*="drawer"],
+    body[data-gf-view="channels"] [class*="nav"] {
+      display: flex !important; flex-direction: column !important; visibility: visible !important;
+      opacity: 1 !important; position: fixed !important; inset: 0 0 56px 0 !important;
+      width: 100% !important; max-width: 100% !important; height: auto !important;
+      overflow-y: auto !important; z-index: 99980 !important;
+      background: #12121a !important; transform: none !important;
+    }
+    body[data-gf-view="chat"] [class*="chat"],
+    body[data-gf-view="chat"] [class*="right"] {
+      display: flex !important; flex-direction: column !important;
+      position: fixed !important; inset: 0 0 56px 0 !important;
+      width: 100% !important; max-width: 100% !important; height: auto !important;
+      z-index: 99980 !important; background: #12121a !important;
+    }
+  }
 </style>
 <script>
 (function () {
-function isPortraitMobile() {
-return window.innerWidth <= 767 || (window.innerWidth <= 900 && window.innerHeight > window.innerWidth);
-}
-function isLandscapeMobile() {
-return window.innerWidth > window.innerHeight && window.innerHeight <= 540;
-}
-if (!document.getElementById("gf-mobile-tabs")) {
-const nav = document.createElement("div");
-nav.id = "gf-mobile-tabs"; nav.className = "gf-mobile-tabs";
-nav.innerHTML =
-  '<button type="button" data-view="channels" aria-pressed="false">Salons</button>' +
-  '<button type="button" data-view="stage" aria-pressed="true">Lounge</button>' +
-  '<button type="button" data-view="chat" aria-pressed="false">Chat</button>';
-document.body.appendChild(nav);
-nav.addEventListener("click", e => {
-  const btn = e.target.closest("button[data-view]");
-  if (btn) setView(btn.dataset.view);
-});
-}
-function setView(v) {
-if (!isPortraitMobile() && !isLandscapeMobile()) { document.body.removeAttribute("data-gf-view"); return; }
-if (isLandscapeMobile()) { document.body.removeAttribute("data-gf-view"); return; }
-document.body.setAttribute("data-gf-view", v);
-document.querySelectorAll("#gf-mobile-tabs button").forEach(b =>
-  b.setAttribute("aria-pressed", String(b.dataset.view === v))
-);
-}
-window.addEventListener("resize", () => setView(document.body.getAttribute("data-gf-view") || "stage"));
-setView(isPortraitMobile() ? "stage" : "desktop");
+  function isPortraitMobile() {
+    return window.innerWidth <= 767 || (window.innerWidth <= 900 && window.innerHeight > window.innerWidth);
+  }
+  const oldNav = document.getElementById("gf-mobile-tabs");
+  if (oldNav) oldNav.remove();
+  const nav = document.createElement("div");
+  nav.id = "gf-mobile-tabs"; nav.className = "gf-mobile-tabs";
+  nav.innerHTML =
+    '<button type="button" data-view="channels" aria-pressed="false">Salons</button>' +
+    '<button type="button" data-view="chat" aria-pressed="false">Chat</button>';
+  document.body.appendChild(nav);
+
+  function setView(v) {
+    if (!isPortraitMobile()) { document.body.removeAttribute("data-gf-view"); return; }
+    const current = document.body.getAttribute("data-gf-view");
+    const next = (current === v) ? "stage" : v;
+    document.body.setAttribute("data-gf-view", next);
+    nav.querySelectorAll("button").forEach(b =>
+      b.setAttribute("aria-pressed", String(b.dataset.view === next))
+    );
+  }
+  nav.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-view]");
+    if (btn) setView(btn.dataset.view);
+  });
+  document.addEventListener("click", e => {
+    if (!isPortraitMobile()) return;
+    if (e.target.closest(".menu-btn, .hamburger, [aria-label*='menu' i], [aria-label*='salon' i]")) {
+      setTimeout(() => setView("channels"), 30);
+    }
+  }, true);
+  window.addEventListener("resize", () => {
+    if (!isPortraitMobile()) document.body.removeAttribute("data-gf-view");
+  });
 })();
 </script>
 <!-- /GF_RESPONSIVE_SUITE -->
+
+<!-- GF_SERVER_CTX_MENU -->
+<style>
+  #gf-srv-menu {
+    position: fixed; z-index: 999999; min-width: 210px;
+    background: #181822; border: 1px solid #303046; border-radius: 10px;
+    padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.55);
+    display: none; flex-direction: column; gap: 2px; font-family: system-ui, sans-serif;
+  }
+  #gf-srv-menu button {
+    width: 100%; text-align: left; border: 0; border-radius: 6px;
+    background: transparent; color: #ececf4; padding: 9px 10px;
+    font-size: 0.88rem; cursor: pointer;
+  }
+  #gf-srv-menu button:hover { background: rgba(234, 88, 12, 0.25); color: #fff; }
+  #gf-srv-menu .gf-sep { height: 1px; background: #2d2d40; margin: 4px 2px; }
+  #gf-srv-menu .gf-danger { color: #f87171; }
+</style>
+<div id="gf-srv-menu" role="menu">
+  <button type="button" data-act="open">Ouvrir # général</button>
+  <div class="gf-sep"></div>
+  <button type="button" data-act="icon">Changer l'icône du serveur</button>
+  <button type="button" data-act="banner">Changer la bannière</button>
+  <button type="button" data-act="rename">Renommer le serveur</button>
+  <div class="gf-sep"></div>
+  <button type="button" data-act="reset" class="gf-danger">Réinitialiser l'apparence</button>
+</div>
+<script>
+(function () {
+  const menu = document.getElementById("gf-srv-menu");
+  const titleEl = document.getElementById("server-title");
+  let activeIconEl = null;
+
+  function applySaved() {
+    const savedName = localStorage.getItem("gf_srv_name");
+    const savedIcon = localStorage.getItem("gf_srv_icon");
+    const savedBanner = localStorage.getItem("gf_srv_banner");
+    if (savedName && titleEl) titleEl.textContent = savedName;
+    if (savedIcon) {
+      document.querySelectorAll('.server-icon, .guild-icon, [data-server-icon]').forEach(el => {
+        el.style.backgroundImage = url("");
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "center";
+        if (el.tagName !== "IMG") el.textContent = "";
+      });
+    }
+    if (savedBanner) {
+      const hdr = titleEl ? titleEl.closest("div, header, section") : null;
+      if (hdr) {
+        hdr.style.backgroundImage = linear-gradient(rgba(10,10,18,.55), rgba(10,10,18,.75)), url("");
+        hdr.style.backgroundSize = "cover";
+        hdr.style.backgroundPosition = "center";
+      }
+    }
+  }
+
+  function pickImage(cb) {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    input.onchange = () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => cb(r.result);
+      r.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  document.addEventListener("contextmenu", e => {
+    const target = e.target.closest('.server-icon, .guild-icon, [data-server-icon], #server-title');
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    activeIconEl = target;
+    menu.style.display = "flex";
+    const x = Math.min(e.clientX, window.innerWidth - 230);
+    const y = Math.min(e.clientY, window.innerHeight - 220);
+    menu.style.left = Math.max(8, x) + "px";
+    menu.style.top = Math.max(8, y) + "px";
+  }, true);
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#gf-srv-menu")) menu.style.display = "none";
+  });
+
+  menu.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    menu.style.display = "none";
+
+    if (act === "open") {
+      const gen = Array.from(document.querySelectorAll("button, a, div")).find(el => (el.textContent || "").trim() === "# général");
+      if (gen) gen.click();
+    } else if (act === "icon") {
+      pickImage(dataUrl => {
+        localStorage.setItem("gf_srv_icon", dataUrl);
+        if (activeIconEl) {
+          activeIconEl.style.backgroundImage = url("");
+          activeIconEl.style.backgroundSize = "cover";
+          activeIconEl.style.backgroundPosition = "center";
+          if (activeIconEl.tagName !== "IMG") activeIconEl.textContent = "";
+        }
+        applySaved();
+      });
+    } else if (act === "banner") {
+      pickImage(dataUrl => {
+        localStorage.setItem("gf_srv_banner", dataUrl);
+        applySaved();
+      });
+    } else if (act === "rename") {
+      const cur = (titleEl && titleEl.textContent) || "Get Fried";
+      const next = prompt("Nouveau nom du serveur :", cur);
+      if (next && next.trim()) {
+        localStorage.setItem("gf_srv_name", next.trim());
+        applySaved();
+      }
+    } else if (act === "reset") {
+      localStorage.removeItem("gf_srv_icon");
+      localStorage.removeItem("gf_srv_banner");
+      localStorage.removeItem("gf_srv_name");
+      location.reload();
+    }
+  });
+
+  applySaved();
+})();
+</script>
+<!-- /GF_SERVER_CTX_MENU -->
 </body>
 </html>
+
 
 
 
