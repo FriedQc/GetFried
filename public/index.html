@@ -365,6 +365,10 @@
     .color-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .color-row input[type=color] { height: 34px; padding: 2px; border-radius: 8px; cursor: pointer; }
   </style>
+<!-- GF_FAVICON -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312131a' stroke='%23ea580c' stroke-width='4'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EGF%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312131a' stroke='%23ea580c' stroke-width='4'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EGF%3C/text%3E%3C/svg%3E">
+<!-- /GF_FAVICON -->
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1915,112 +1919,7 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 </script>
 <!-- /GF_DISCORD_PORTRAIT -->
 
-<!-- GF_MOBILE_VOICE_JOIN -->
-<style>
-#gf-join-sheet {
-position: fixed; inset: 0; z-index: 99998;
-display: none; align-items: flex-end; justify-content: center;
-background: rgba(0, 0, 0, 0.65); padding: 14px;
-}
-#gf-join-sheet.open { display: flex; }
-#gf-join-sheet[data-force-hide="1"] { display: none !important; }
-#gf-join-card {
-width: 100%; max-width: 420px; background: #161722;
-border: 1px solid #32344a; border-radius: 14px; padding: 16px;
-color: #f3f4f8; font-family: system-ui, sans-serif;
-}
-#gf-join-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
-#gf-join-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#gf-join-actions button {
-padding: 11px 12px; border-radius: 10px; border: 0;
-font-weight: 700; cursor: pointer; font-size: 0.92rem;
-}
-#gf-join-confirm { background: #ea580c; color: #fff; }
-#gf-join-cancel { background: #262838; color: #d5d7e3; }
-</style>
-<div id="gf-join-sheet" role="dialog" aria-modal="true" data-force-hide="1">
-<div id="gf-join-card">
-<div id="gf-join-title">Rejoindre le salon</div>
-<div id="gf-join-actions">
-  <button type="button" id="gf-join-cancel">Annuler</button>
-  <button type="button" id="gf-join-confirm">Rejoindre</button>
-</div>
-</div>
-</div>
-<script>
-(function () {
-function isPortrait() {
-return window.innerWidth <= 767 && window.innerHeight >= window.innerWidth;
-}
-const sheet = document.getElementById("gf-join-sheet");
-const title = document.getElementById("gf-join-title");
-const btnOk = document.getElementById("gf-join-confirm");
-const btnCancel = document.getElementById("gf-join-cancel");
-let pendingRow = null;
 
-function findJoinButton() {
-const stage = document.getElementById("stage-voice") || document.body;
-const candidates = Array.from(stage.querySelectorAll("button"));
-return candidates.find(b => /rejoindre|join/i.test((b.textContent || "").trim())) || null;
-}
-
-function closeSheet() {
-sheet.classList.remove("open");
-sheet.setAttribute("data-force-hide", "1");
-pendingRow = null;
-}
-
-function openSheet(label) {
-title.textContent = "Rejoindre " + label + " ?";
-sheet.removeAttribute("data-force-hide");
-sheet.classList.add("open");
-}
-
-btnCancel.addEventListener("click", closeSheet);
-sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-
-btnOk.addEventListener("click", e => {
-e.preventDefault();
-e.stopPropagation();
-const row = pendingRow;
-closeSheet();
-if (row) row.click();
-setTimeout(() => {
-  const joinBtn = findJoinButton();
-  if (joinBtn) joinBtn.click();
-  const stageTab = document.querySelector('#gf-dc-bar button[data-dc="stage"]');
-  if (stageTab) stageTab.click();
-  closeSheet();
-}, 160);
-setTimeout(closeSheet, 450);
-});
-
-document.addEventListener("click", e => {
-if (!isPortrait()) return;
-if (e.target.closest("#gf-join-sheet, #gf-dc-bar")) return;
-
-const gen = e.target.closest("#general-channel-item");
-if (gen) {
-  closeSheet();
-  const chatTab = document.querySelector('#gf-dc-bar button[data-dc="chat"]');
-  if (chatTab) setTimeout(() => chatTab.click(), 80);
-  return;
-}
-
-const row = e.target.closest("#channels-bar .channel-item, #channels-bar button, #channels-bar [data-channel], #channels-bar [data-room]");
-if (!row || row.id === "general-channel-item" || row.id === "add-channel-btn") return;
-
-const text = (row.textContent || "").trim();
-if (!text || text === "+") return;
-
-e.preventDefault();
-e.stopPropagation();
-pendingRow = row;
-openSheet(text);
-}, true);
-})();
-</script>
-<!-- /GF_MOBILE_VOICE_JOIN -->
 
 <!-- GF_LANDSCAPE_TWEAK -->
 <style>
@@ -2042,8 +1941,116 @@ openSheet(text);
 }
 </style>
 <!-- /GF_LANDSCAPE_TWEAK -->
+<!-- GF_MOBILE_VOICE_JOIN -->
+<style>
+  #gf-join-sheet {
+    position: fixed; inset: 0; z-index: 99998;
+    display: none; align-items: flex-end; justify-content: center;
+    background: rgba(0, 0, 0, 0.65); padding: 14px;
+  }
+  #gf-join-sheet.open { display: flex; }
+  #gf-join-sheet[data-force-hide="1"] { display: none !important; }
+  #gf-join-card {
+    width: 100%; max-width: 420px; background: #161722;
+    border: 1px solid #32344a; border-radius: 14px; padding: 16px;
+    color: #f3f4f8; font-family: system-ui, sans-serif;
+  }
+  #gf-join-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+  #gf-join-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #gf-join-actions button {
+    padding: 11px 12px; border-radius: 10px; border: 0;
+    font-weight: 700; cursor: pointer; font-size: 0.92rem;
+  }
+  #gf-join-confirm { background: #ea580c; color: #fff; }
+  #gf-join-cancel { background: #262838; color: #d5d7e3; }
+</style>
+<div id="gf-join-sheet" role="dialog" aria-modal="true" data-force-hide="1">
+  <div id="gf-join-card">
+    <div id="gf-join-title">Rejoindre le salon</div>
+    <div id="gf-join-actions">
+      <button type="button" id="gf-join-cancel">Annuler</button>
+      <button type="button" id="gf-join-confirm">Rejoindre</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  function isPortrait() {
+    return window.innerWidth <= 767 && window.innerHeight >= window.innerWidth;
+  }
+  const sheet = document.getElementById("gf-join-sheet");
+  const title = document.getElementById("gf-join-title");
+  const btnOk = document.getElementById("gf-join-confirm");
+  const btnCancel = document.getElementById("gf-join-cancel");
+  let pendingRow = null;
+
+  function findJoinButton() {
+    const stage = document.getElementById("stage-voice") || document.body;
+    const candidates = Array.from(stage.querySelectorAll("button"));
+    return candidates.find(b => /rejoindre|join/i.test((b.textContent || "").trim())) || null;
+  }
+
+  function closeSheet() {
+    sheet.classList.remove("open");
+    sheet.setAttribute("data-force-hide", "1");
+    pendingRow = null;
+  }
+
+  function openSheet(label) {
+    title.textContent = "Rejoindre " + label + " ?";
+    btnOk.textContent = "Rejoindre";
+    sheet.removeAttribute("data-force-hide");
+    sheet.classList.add("open");
+  }
+
+  btnCancel.addEventListener("click", closeSheet);
+  sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+
+  btnOk.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const row = pendingRow;
+    closeSheet();
+    if (row) row.click();
+    setTimeout(() => {
+      const joinBtn = findJoinButton();
+      if (joinBtn) joinBtn.click();
+      const stageTab = document.querySelector('#gf-dc-bar button[data-dc="stage"]');
+      if (stageTab) stageTab.click();
+      closeSheet();
+    }, 160);
+    setTimeout(closeSheet, 450);
+  });
+
+  document.addEventListener("click", e => {
+    if (!isPortrait()) return;
+    if (e.target.closest("#gf-join-sheet, #gf-dc-bar")) return;
+
+    const gen = e.target.closest("#general-channel-item");
+    if (gen) {
+      closeSheet();
+      const chatTab = document.querySelector('#gf-dc-bar button[data-dc="chat"]');
+      if (chatTab) setTimeout(() => chatTab.click(), 80);
+      return;
+    }
+
+    const row = e.target.closest("#channels-bar .channel-item, #channels-bar button, #channels-bar [data-channel], #channels-bar [data-room]");
+    if (!row || row.id === "general-channel-item" || row.id === "add-channel-btn") return;
+
+    const text = (row.textContent || "").trim();
+    if (!text || text === "+") return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    pendingRow = row;
+    openSheet(text);
+  }, true);
+})();
+</script>
+<!-- /GF_MOBILE_VOICE_JOIN -->
 </body>
 </html>
+
 
 
 
