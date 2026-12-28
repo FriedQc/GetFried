@@ -2067,31 +2067,34 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 </script>
 <!-- /GF_MOBILE_VOICE_JOIN -->
 
+
 <!-- GF_BRAND_LOGO_SIZE -->
 <style>
   #server-banner {
     display: flex !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: center !important;
     gap: 10px !important;
     padding: 8px 14px !important;
+    box-sizing: border-box !important;
   }
   #server-banner img.gf-brand-img,
   #server-banner .brand-logo,
   #server-banner svg,
   .brand-logo img {
-    width: 56px !important;
-    height: 56px !important;
-    min-width: 56px !important;
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    max-height: 100% !important;
     border-radius: 12px !important;
     object-fit: contain !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    margin: 0 !important;
     flex: 0 0 auto !important;
   }
   #brand-title,
   #server-title {
     color: #ffffff !important;
+    margin: 0 !important;
     flex: 0 0 auto !important;
     white-space: nowrap !important;
   }
@@ -2116,6 +2119,7 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 <!-- /GF_BRAND_LOGO_SIZE -->
 </body>
 </html>
+
 
 
 
