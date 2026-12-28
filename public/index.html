@@ -1769,82 +1769,58 @@ body { zoom: 0.85; }
 }
 </style>
 <!-- /GF_RESPONSIVE_SUITE -->
+
 <!-- GF_DISCORD_PORTRAIT -->
 <style>
 .gf-dc-bar { display: none; }
 
 @media (max-width: 767px) and (orientation: portrait) {
-/* Banniere au-dessus du stream : jamais coupee */
-header, .topbar, .header, .room-header, [class*="topbar"], [class*="room-header"] {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  gap: 6px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-height: 44px !important;
-  overflow-x: auto !important;
-  overflow-y: visible !important;
-}
-header > *, .topbar > *, .header > *, .room-header > * {
-  flex-shrink: 0;
-}
-
-body { padding-bottom: 64px !important; }
-
+body { padding-bottom: 62px !important; }
 .gf-dc-bar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 54px;
-  z-index: 99990;
-  background: #111218;
-  border-top: 1px solid #2b2d38;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; height: 54px; z-index: 99990;
+  background: #111218; border-top: 1px solid #2b2d38;
 }
 .gf-dc-bar button {
-  border: 0;
-  background: transparent;
-  color: #b5bac1;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
+  border: 0; background: transparent; color: #b5bac1;
+  font-weight: 600; font-size: 0.85rem; cursor: pointer;
 }
 .gf-dc-bar button[aria-pressed="true"] {
-  color: #fff;
-  background: rgba(234, 88, 12, 0.22);
-  border-top: 2px solid #ea580c;
+  color: #fff; background: rgba(234, 88, 12, 0.24); border-top: 2px solid #ea580c;
 }
 
-/* Mode tiroir Discord (Salons) */
+/* Vue Salons (par defaut) */
+body[data-gf-dc="nav"] .chat-sidebar,
+body[data-gf-dc="nav"] aside.chat-panel { display: none !important; }
 body[data-gf-dc="nav"] .sidebar,
 body[data-gf-dc="nav"] .servers-sidebar,
 body[data-gf-dc="nav"] .channels-sidebar,
 body[data-gf-dc="nav"] aside.sidebar {
-  display: flex !important;
-  flex-direction: column !important;
-  position: fixed !important;
-  inset: 0 0 54px 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  z-index: 99980 !important;
-  overflow-y: auto !important;
-  background: #12131a !important;
+  display: flex !important; flex-direction: column !important;
+  position: fixed !important; inset: 0 0 54px 0 !important;
+  width: 100% !important; max-width: 100% !important; z-index: 99980 !important;
+  overflow-y: auto !important; background: #12131a !important;
 }
 
-/* Mode Chat Discord */
+/* Vue Stream */
+body[data-gf-dc="stage"] .sidebar,
+body[data-gf-dc="stage"] .servers-sidebar,
+body[data-gf-dc="stage"] .channels-sidebar,
+body[data-gf-dc="stage"] aside.sidebar,
+body[data-gf-dc="stage"] .chat-sidebar,
+body[data-gf-dc="stage"] aside.chat-panel { display: none !important; }
+
+/* Vue Chat */
+body[data-gf-dc="chat"] .sidebar,
+body[data-gf-dc="chat"] .servers-sidebar,
+body[data-gf-dc="chat"] .channels-sidebar,
+body[data-gf-dc="chat"] aside.sidebar { display: none !important; }
 body[data-gf-dc="chat"] .chat-sidebar,
 body[data-gf-dc="chat"] aside.chat-panel {
-  display: flex !important;
-  flex-direction: column !important;
-  position: fixed !important;
-  inset: 0 0 54px 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  z-index: 99980 !important;
-  overflow-y: auto !important;
-  background: #12131a !important;
+  display: flex !important; flex-direction: column !important;
+  position: fixed !important; inset: 0 0 54px 0 !important;
+  width: 100% !important; max-width: 100% !important; z-index: 99980 !important;
+  overflow-y: auto !important; background: #12131a !important;
 }
 }
 </style>
@@ -1860,8 +1836,8 @@ const bar = document.createElement("div");
 bar.id = "gf-dc-bar";
 bar.className = "gf-dc-bar";
 bar.innerHTML =
-'<button type="button" data-dc="nav" aria-pressed="false">Salons</button>' +
-'<button type="button" data-dc="stage" aria-pressed="true">Stream</button>' +
+'<button type="button" data-dc="nav" aria-pressed="true">Salons</button>' +
+'<button type="button" data-dc="stage" aria-pressed="false">Stream</button>' +
 '<button type="button" data-dc="chat" aria-pressed="false">Chat</button>';
 document.body.appendChild(bar);
 
@@ -1876,24 +1852,73 @@ bar.querySelectorAll("button").forEach(b =>
 bar.addEventListener("click", e => {
 const btn = e.target.closest("button[data-dc]");
 if (!btn) return;
-const mode = btn.dataset.dc;
-if (mode === "chat") {
-  const chatToggle = document.querySelector('[data-action*="chat"], .chat-toggle, [aria-label*="chat" i]');
-  if (chatToggle) chatToggle.click();
-}
-setDc(mode);
+setDc(btn.dataset.dc);
 });
 
 window.addEventListener("resize", () => {
 if (!isPortrait()) document.body.removeAttribute("data-gf-dc");
-else if (!document.body.getAttribute("data-gf-dc")) setDc("stage");
+else if (!document.body.getAttribute("data-gf-dc")) setDc("nav");
 });
-if (isPortrait()) setDc("stage");
+
+if (isPortrait()) {
+setDc("nav");
+setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
+}
 })();
 </script>
 <!-- /GF_DISCORD_PORTRAIT -->
+
+<!-- GF_VOICE_PRESENCE -->
+<style>
+.gf-vp-list {
+display: flex; flex-wrap: wrap; gap: 4px;
+margin: 4px 0 6px 12px; padding-left: 8px;
+border-left: 2px solid rgba(234, 88, 12, 0.45);
+}
+.gf-vp-chip {
+display: inline-flex; align-items: center; gap: 5px;
+font-size: 0.75rem; color: #d5d7e2; background: #1e202c;
+border-radius: 999px; padding: 2px 8px 2px 3px;
+}
+.gf-vp-av {
+width: 18px; height: 18px; border-radius: 50%;
+background: #ea580c; color: #fff; font-weight: 700; font-size: 0.68rem;
+display: inline-flex; align-items: center; justify-content: center;
+}
+</style>
+<script>
+(function () {
+function syncVoicePresence() {
+const state = window.__GF_VOICE_USERS__ || window.voiceParticipants || null;
+const voiceRows = Array.from(document.querySelectorAll("button, a, div, li")).filter(el => {
+  const t = (el.dataset && (el.dataset.channel || el.dataset.room)) || "";
+  return t && el.children.length <= 2;
+});
+if (!state || typeof state !== "object") return;
+voiceRows.forEach(row => {
+  const key = row.dataset.channel || row.dataset.room;
+  const users = Array.isArray(state[key]) ? state[key] : [];
+  let box = row.nextElementSibling;
+  if (!box || !box.classList || !box.classList.contains("gf-vp-list")) {
+    box = document.createElement("div");
+    box.className = "gf-vp-list";
+    row.insertAdjacentElement("afterend", box);
+  }
+  box.innerHTML = users.map(u => {
+    const name = typeof u === "string" ? u : (u.name || u.username || "User");
+    const init = name.trim().slice(0, 1).toUpperCase() || "?";
+    return <span class="gf-vp-chip"><span class="gf-vp-av"></span></span>;
+  }).join("");
+  box.style.display = users.length ? "flex" : "none";
+});
+}
+setInterval(syncVoicePresence, 1500);
+})();
+</script>
+<!-- /GF_VOICE_PRESENCE -->
 </body>
 </html>
+
 
 
 
