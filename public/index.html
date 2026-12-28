@@ -1621,7 +1621,67 @@ applyProfile(saved);
 }
 })();
 </script>
+<!-- GF_RESPONSIVE_SUITE -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  img, video, canvas { max-width: 100%; height: auto; }
+  .gf-mobile-tabs { display: none; }
+  @media (max-width: 1199px) {
+    .topbar, .header, .room-header { flex-wrap: wrap; gap: 8px; }
+    .chat-panel, .right-panel { width: min(300px, 34vw); }
+  }
+  @media (max-width: 767px) {
+    body { padding-bottom: 64px; }
+    .gf-mobile-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 9990;
+      background: #14141d; border-top: 1px solid #2b2b3d;
+    }
+    .gf-mobile-tabs button {
+      border: 0; background: transparent; color: #c7c7db;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .gf-mobile-tabs button[aria-pressed="true"] {
+      color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
+    }
+    body[data-gf-view="channels"] .stage, body[data-gf-view="channels"] .video-grid,
+    body[data-gf-view="channels"] .chat-panel, body[data-gf-view="channels"] .right-panel { display: none !important; }
+    body[data-gf-view="stage"] aside, body[data-gf-view="stage"] nav,
+    body[data-gf-view="stage"] .sidebar, body[data-gf-view="stage"] .channels,
+    body[data-gf-view="stage"] .chat-panel, body[data-gf-view="stage"] .right-panel { display: none !important; }
+    body[data-gf-view="chat"] aside, body[data-gf-view="chat"] nav,
+    body[data-gf-view="chat"] .sidebar, body[data-gf-view="chat"] .channels,
+    body[data-gf-view="chat"] .stage, body[data-gf-view="chat"] .video-grid { display: none !important; }
+    body[data-gf-view="chat"] .chat-panel, body[data-gf-view="chat"] .right-panel {
+      display: flex !important; width: 100% !important; max-width: 100% !important; height: calc(100dvh - 120px) !important;
+    }
+  }
+</style>
+<script>
+(function () {
+  if (document.getElementById("gf-mobile-tabs")) return;
+  const nav = document.createElement("div");
+  nav.id = "gf-mobile-tabs"; nav.className = "gf-mobile-tabs";
+  nav.innerHTML =
+    '<button type="button" data-view="channels" aria-pressed="false">Salons</button>' +
+    '<button type="button" data-view="stage" aria-pressed="true">Lounge</button>' +
+    '<button type="button" data-view="chat" aria-pressed="false">Chat</button>';
+  document.body.appendChild(nav);
+  function setView(v) {
+    document.body.setAttribute("data-gf-view", v);
+    nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  }
+  nav.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-view]");
+    if (btn) setView(btn.dataset.view);
+  });
+  setView(window.innerWidth <= 767 ? "stage" : "desktop");
+})();
+</script>
+<!-- /GF_RESPONSIVE_SUITE -->
 </body>
 </html>
+
 
 
