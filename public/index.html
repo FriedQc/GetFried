@@ -2066,26 +2066,38 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 })();
 </script>
 <!-- /GF_MOBILE_VOICE_JOIN -->
+
 <!-- GF_BRAND_LOGO_SIZE -->
 <style>
-  #server-banner img,
+  #server-banner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 8px 14px !important;
+  }
+  #server-banner img.gf-brand-img,
   #server-banner .brand-logo,
   #server-banner svg,
   .brand-logo img {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    border-radius: 10px !important;
-    object-fit: cover !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    border-radius: 12px !important;
+    object-fit: contain !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    flex: 0 0 auto !important;
   }
   #brand-title,
   #server-title {
     color: #ffffff !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
   }
 </style>
 <script>
 (function () {
-  const url = "/logo.png?v=1798500007";
   const banner = document.getElementById("server-banner");
   const title = document.getElementById("brand-title") || document.getElementById("server-title");
   if (!banner) return;
@@ -2094,16 +2106,17 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
     img = document.createElement("img");
     img.className = "gf-brand-img";
     img.alt = "Get Fried";
+    img.src = "/logo.png?v=" + Date.now();
     if (title) banner.insertBefore(img, title);
     else banner.prepend(img);
   }
-  img.src = url;
   banner.querySelectorAll("svg").forEach(s => { if (!s.closest("button")) s.style.display = "none"; });
 })();
 </script>
 <!-- /GF_BRAND_LOGO_SIZE -->
 </body>
 </html>
+
 
 
 
