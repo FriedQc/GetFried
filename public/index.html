@@ -2117,8 +2117,125 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 })();
 </script>
 <!-- /GF_BRAND_LOGO_SIZE -->
+<!-- GF_VOICE_ROSTER -->
+<style>
+  .gf-voice-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 8px 14px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(255,255,255,0.12);
+  }
+  .gf-voice-user {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    color: #d4d7e5;
+    line-height: 1.2;
+  }
+  .gf-voice-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    object-fit: cover;
+    background: #25283a;
+    border: 1px solid rgba(255,255,255,0.18);
+    flex: 0 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .gf-voice-more {
+    font-size: 0.72rem;
+    color: #9aa0b8;
+    padding-left: 25px;
+  }
+</style>
+<script>
+(function () {
+  function norm(s) { return (s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+
+  function renderRoster(roomMap) {
+    const bar = document.getElementById("channels-bar");
+    if (!bar) return;
+    const rows = bar.querySelectorAll(".channel-item, [data-channel], [data-room]");
+    rows.forEach(row => {
+      if (row.id === "general-channel-item" || row.id === "add-channel-btn") return;
+      const label = norm((row.textContent || "").split("\n")[0]);
+      const users = roomMap[label] || [];
+      let box = row.nextElementSibling;
+      if (!box || !box.classList || !box.classList.contains("gf-voice-roster")) {
+        box = document.createElement("div");
+        box.className = "gf-voice-roster";
+        row.insertAdjacentElement("afterend", box);
+      }
+      box.innerHTML = "";
+      if (!users.length) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "flex";
+      users.slice(0, 6).forEach(u => {
+        const item = document.createElement("div");
+        item.className = "gf-voice-user";
+        if (u.avatar) {
+          const img = document.createElement("img");
+          img.className = "gf-voice-avatar";
+          img.src = u.avatar;
+          img.alt = u.name || "";
+          item.appendChild(img);
+        } else {
+          const badge = document.createElement("span");
+          badge.className = "gf-voice-avatar";
+          badge.textContent = (u.name || "?").trim().slice(0, 1).toUpperCase();
+          item.appendChild(badge);
+        }
+        const span = document.createElement("span");
+        span.textContent = u.name || "Utilisateur";
+        item.appendChild(span);
+        box.appendChild(item);
+      });
+      if (users.length > 6) {
+        const more = document.createElement("div");
+        more.className = "gf-voice-more";
+        more.textContent = "+" + (users.length - 6) + " autre(s)";
+        box.appendChild(more);
+      }
+    });
+  }
+
+  window.gfSetVoiceRoster = function (roomMap) {
+    renderRoster(roomMap || {});
+  };
+
+  // Fallback : lit les participants visibles dans #stage-voice pour le salon actif
+  const observer = new MutationObserver(() => {
+    const activeEl = document.getElementById("target-room") || document.getElementById("voice-room-sub");
+    const activeRoom = norm(activeEl ? activeEl.textContent : "");
+    if (!activeRoom) return;
+    const stage = document.getElementById("stage-voice");
+    if (!stage) return;
+    const names = Array.from(stage.querySelectorAll("[data-participant-name], .participant-name, .tile-name"))
+      .map(el => (el.textContent || "").trim())
+      .filter(Boolean);
+    if (names.length) {
+      const map = {};
+      map[activeRoom] = names.map(name => ({ name }));
+      renderRoster(map);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- /GF_VOICE_ROSTER -->
 </body>
 </html>
+
 
 
 
