@@ -1622,6 +1622,7 @@ applyProfile(saved);
 })();
 </script>
 
+
 <!-- GF_RESPONSIVE_SUITE -->
 <style>
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -1629,8 +1630,40 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 img, video, canvas { max-width: 100%; height: auto; }
 .gf-mobile-tabs { display: none; }
 
-@media (max-width: 1024px), (max-height: 520px) and (orientation: landscape) {
+/* Paysage cellulaire : legere mise a l'echelle pour eviter l'effet trop zoome */
+@media (orientation: landscape) and (max-height: 540px) {
+html { font-size: 13px; }
+body {
+  zoom: 0.85;
+  padding-bottom: 56px;
+}
+.topbar, .header, .room-header {
+  gap: 4px !important;
+  font-size: 0.85rem !important;
+}
+.gf-mobile-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 99990;
+  background: #14141d; border-top: 1px solid #2b2b3d;
+}
+.gf-mobile-tabs button {
+  border: 0; background: transparent; color: #c7c7db;
+  font-weight: 600; font-size: 0.82rem; cursor: pointer;
+}
+.gf-mobile-tabs button[aria-pressed="true"] {
+  color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
+}
+}
+
+/* Portrait cellulaire */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 767px) {
 body { padding-bottom: 64px; }
+header, .topbar, .header, .room-header, [class*="topbar"], [class*="header"] {
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+  gap: 6px !important; width: 100% !important; max-width: 100% !important;
+  height: auto !important; min-height: 48px !important; overflow: visible !important;
+  position: relative !important; z-index: 20 !important;
+}
 .gf-mobile-tabs {
   display: grid; grid-template-columns: repeat(3, 1fr);
   position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 99990;
@@ -1643,55 +1676,39 @@ body { padding-bottom: 64px; }
 .gf-mobile-tabs button[aria-pressed="true"] {
   color: #fff; background: rgba(234, 88, 12, 0.22); border-top: 2px solid #ea580c;
 }
-
 body[data-gf-view="channels"] [class*="stage"],
 body[data-gf-view="channels"] [class*="video"],
 body[data-gf-view="channels"] [class*="chat"],
 body[data-gf-view="channels"] [class*="right"] { display: none !important; }
-
-body[data-gf-view="channels"] aside,
-body[data-gf-view="channels"] nav,
-body[data-gf-view="channels"] [class*="sidebar"],
-body[data-gf-view="channels"] [class*="server"],
-body[data-gf-view="channels"] [class*="guild"],
-body[data-gf-view="channels"] [class*="channel"] {
-  display: flex !important; flex-direction: column !important;
-  width: 100% !important; max-width: 100% !important;
-  position: static !important; transform: none !important; opacity: 1 !important;
+body[data-gf-view="channels"] aside, body[data-gf-view="channels"] nav,
+body[data-gf-view="channels"] [class*="sidebar"], body[data-gf-view="channels"] [class*="server"],
+body[data-gf-view="channels"] [class*="guild"], body[data-gf-view="channels"] [class*="channel"],
+body[data-gf-view="channels"] [class*="drawer"], body[data-gf-view="channels"] [class*="nav"] {
+  display: flex !important; flex-direction: column !important; visibility: visible !important;
+  opacity: 1 !important; width: 100% !important; max-width: 100% !important;
+  position: static !important; left: 0 !important; transform: none !important;
 }
-
-body[data-gf-view="stage"] aside,
-body[data-gf-view="stage"] nav,
-body[data-gf-view="stage"] [class*="sidebar"],
-body[data-gf-view="stage"] [class*="server"],
-body[data-gf-view="stage"] [class*="guild"],
-body[data-gf-view="stage"] [class*="channel"],
-body[data-gf-view="stage"] [class*="chat"],
-body[data-gf-view="stage"] [class*="right"] { display: none !important; }
-
-body[data-gf-view="chat"] aside,
-body[data-gf-view="chat"] nav,
-body[data-gf-view="chat"] [class*="sidebar"],
-body[data-gf-view="chat"] [class*="server"],
-body[data-gf-view="chat"] [class*="guild"],
-body[data-gf-view="chat"] [class*="channel"],
-body[data-gf-view="chat"] [class*="stage"],
-body[data-gf-view="chat"] [class*="video"] { display: none !important; }
-
-body[data-gf-view="chat"] [class*="chat"],
-body[data-gf-view="chat"] [class*="right"] {
+body[data-gf-view="stage"] aside, body[data-gf-view="stage"] nav,
+body[data-gf-view="stage"] [class*="sidebar"], body[data-gf-view="stage"] [class*="server"],
+body[data-gf-view="stage"] [class*="guild"], body[data-gf-view="stage"] [class*="channel"],
+body[data-gf-view="stage"] [class*="chat"], body[data-gf-view="stage"] [class*="right"] { display: none !important; }
+body[data-gf-view="chat"] aside, body[data-gf-view="chat"] nav,
+body[data-gf-view="chat"] [class*="sidebar"], body[data-gf-view="chat"] [class*="server"],
+body[data-gf-view="chat"] [class*="guild"], body[data-gf-view="chat"] [class*="channel"],
+body[data-gf-view="chat"] [class*="stage"], body[data-gf-view="chat"] [class*="video"] { display: none !important; }
+body[data-gf-view="chat"] [class*="chat"], body[data-gf-view="chat"] [class*="right"] {
   display: flex !important; flex-direction: column !important;
-  width: 100% !important; max-width: 100% !important;
-  height: calc(100dvh - 120px) !important;
+  width: 100% !important; max-width: 100% !important; height: calc(100dvh - 120px) !important;
 }
-
-.topbar, .header, .room-header { flex-wrap: wrap !important; gap: 6px !important; }
 }
 </style>
 <script>
 (function () {
-function isCompact() {
-return window.innerWidth <= 1024 || (window.innerHeight <= 520 && window.innerWidth > window.innerHeight);
+function isPortraitMobile() {
+return window.innerWidth <= 767 || (window.innerWidth <= 900 && window.innerHeight > window.innerWidth);
+}
+function isLandscapeMobile() {
+return window.innerWidth > window.innerHeight && window.innerHeight <= 540;
 }
 if (!document.getElementById("gf-mobile-tabs")) {
 const nav = document.createElement("div");
@@ -1707,25 +1724,21 @@ nav.addEventListener("click", e => {
 });
 }
 function setView(v) {
-if (!isCompact()) { document.body.removeAttribute("data-gf-view"); return; }
+if (!isPortraitMobile() && !isLandscapeMobile()) { document.body.removeAttribute("data-gf-view"); return; }
+if (isLandscapeMobile()) { document.body.removeAttribute("data-gf-view"); return; }
 document.body.setAttribute("data-gf-view", v);
 document.querySelectorAll("#gf-mobile-tabs button").forEach(b =>
   b.setAttribute("aria-pressed", String(b.dataset.view === v))
 );
 }
-document.addEventListener("click", e => {
-if (!isCompact()) return;
-if (e.target.closest(".menu-btn, .hamburger, [aria-label*='menu' i], [aria-label*='salon' i]")) {
-  setTimeout(() => setView("channels"), 0);
-}
-}, true);
 window.addEventListener("resize", () => setView(document.body.getAttribute("data-gf-view") || "stage"));
-setView(isCompact() ? "stage" : "desktop");
+setView(isPortraitMobile() ? "stage" : "desktop");
 })();
 </script>
 <!-- /GF_RESPONSIVE_SUITE -->
 </body>
 </html>
+
 
 
 
