@@ -1914,6 +1914,7 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 })();
 </script>
 <!-- /GF_DISCORD_PORTRAIT -->
+
 <!-- GF_MOBILE_VOICE_JOIN -->
 <style>
 #gf-join-sheet {
@@ -1922,6 +1923,7 @@ display: none; align-items: flex-end; justify-content: center;
 background: rgba(0, 0, 0, 0.65); padding: 14px;
 }
 #gf-join-sheet.open { display: flex; }
+#gf-join-sheet[data-force-hide="1"] { display: none !important; }
 #gf-join-card {
 width: 100%; max-width: 420px; background: #161722;
 border: 1px solid #32344a; border-radius: 14px; padding: 16px;
@@ -1936,7 +1938,7 @@ font-weight: 700; cursor: pointer; font-size: 0.92rem;
 #gf-join-confirm { background: #ea580c; color: #fff; }
 #gf-join-cancel { background: #262838; color: #d5d7e3; }
 </style>
-<div id="gf-join-sheet" role="dialog" aria-modal="true">
+<div id="gf-join-sheet" role="dialog" aria-modal="true" data-force-hide="1">
 <div id="gf-join-card">
 <div id="gf-join-title">Rejoindre le salon</div>
 <div id="gf-join-actions">
@@ -1964,13 +1966,22 @@ return candidates.find(b => /rejoindre|join/i.test((b.textContent || "").trim())
 
 function closeSheet() {
 sheet.classList.remove("open");
+sheet.setAttribute("data-force-hide", "1");
 pendingRow = null;
+}
+
+function openSheet(label) {
+title.textContent = "Rejoindre " + label + " ?";
+sheet.removeAttribute("data-force-hide");
+sheet.classList.add("open");
 }
 
 btnCancel.addEventListener("click", closeSheet);
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 
-btnOk.addEventListener("click", () => {
+btnOk.addEventListener("click", e => {
+e.preventDefault();
+e.stopPropagation();
 const row = pendingRow;
 closeSheet();
 if (row) row.click();
@@ -1979,7 +1990,9 @@ setTimeout(() => {
   if (joinBtn) joinBtn.click();
   const stageTab = document.querySelector('#gf-dc-bar button[data-dc="stage"]');
   if (stageTab) stageTab.click();
-}, 140);
+  closeSheet();
+}, 160);
+setTimeout(closeSheet, 450);
 });
 
 document.addEventListener("click", e => {
@@ -1988,6 +2001,7 @@ if (e.target.closest("#gf-join-sheet, #gf-dc-bar")) return;
 
 const gen = e.target.closest("#general-channel-item");
 if (gen) {
+  closeSheet();
   const chatTab = document.querySelector('#gf-dc-bar button[data-dc="chat"]');
   if (chatTab) setTimeout(() => chatTab.click(), 80);
   return;
@@ -2002,14 +2016,35 @@ if (!text || text === "+") return;
 e.preventDefault();
 e.stopPropagation();
 pendingRow = row;
-title.textContent = "Rejoindre " + text + " ?";
-sheet.classList.add("open");
+openSheet(text);
 }, true);
 })();
 </script>
 <!-- /GF_MOBILE_VOICE_JOIN -->
+
+<!-- GF_LANDSCAPE_TWEAK -->
+<style>
+@media (orientation: landscape) and (max-height: 540px) {
+#servers-bar { width: 64px !important; min-width: 64px !important; }
+#chat-bar { width: 240px !important; max-width: 28vw !important; }
+#stage-voice { flex: 1 1 auto !important; min-width: 0 !important; }
+#stage-voice header,
+#stage-voice .topbar,
+#stage-voice .room-header,
+#strip-wrapper {
+  height: auto !important;
+  min-height: 44px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+}
+</style>
+<!-- /GF_LANDSCAPE_TWEAK -->
 </body>
 </html>
+
 
 
 
