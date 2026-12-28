@@ -1758,8 +1758,20 @@ applyProfile(saved);
 
 
 
+<!-- GF_RESPONSIVE_SUITE -->
+<style>
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { max-width: 100%; overflow-x: hidden; }
+@media (orientation: landscape) and (max-height: 540px) {
+html { font-size: 13px; }
+body { zoom: 0.85; }
+.topbar, .header, .room-header { flex-wrap: wrap; gap: 6px; }
+}
+</style>
+<!-- /GF_RESPONSIVE_SUITE -->
 </body>
 </html>
+
 
 
 
