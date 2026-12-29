@@ -2417,8 +2417,154 @@ setInterval(refreshRoster, 5000);
 })();
 </script>
 <!-- /GF_CAM_POPOVER -->
+<!-- GF_SHARE_POPOVER -->
+<style>
+  .gf-share-arrow {
+    margin-left: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 1;
+    opacity: .85;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .gf-share-arrow:hover { background: rgba(255,255,255,.12); opacity: 1; }
+  #gfSharePopover {
+    position: fixed;
+    z-index: 9999;
+    min-width: 250px;
+    background: #14161f;
+    color: #f4f4f6;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.55);
+    display: none;
+    font-size: 12px;
+  }
+  #gfSharePopover label { display: block; opacity: .75; margin: 6px 0 3px; font-size: 11px; }
+  #gfSharePopover select, #gfSharePopover button {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: #1f2330;
+    color: #fff;
+    padding: 6px 8px;
+  }
+  #gfSharePopover .gf-share-apply {
+    margin-top: 8px;
+    background: #ea580c;
+    border-color: transparent;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #gfSharePopover .gf-share-status { margin-top: 6px; font-size: 11px; opacity: .8; min-height: 14px; }
+</style>
+<div id="gfSharePopover" role="dialog" aria-label="Paramètres partage d'écran">
+  <div style="font-weight:600;margin-bottom:4px;">Partage d'écran rapide</div>
+  <label for="gfSharePreset">Résolution / FPS</label>
+  <select id="gfSharePreset">
+    <option value="1280x720x30">720p 30 FPS (léger)</option>
+    <option value="1920x1080x30">1080p 30 FPS</option>
+    <option value="1920x1080x60" selected>1080p 60 FPS</option>
+  </select>
+  <label for="gfShareAudio">Audio système</label>
+  <select id="gfShareAudio">
+    <option value="1" selected>Inclure l'audio du partage</option>
+    <option value="0">Vidéo seulement</option>
+  </select>
+  <button type="button" class="gf-share-apply" id="gfShareApply">Démarrer / Appliquer</button>
+  <div class="gf-share-status" id="gfShareStatus"></div>
+</div>
+<script>
+(function () {
+  const pop = document.getElementById("gfSharePopover");
+  const selPre = document.getElementById("gfSharePreset");
+  const selAud = document.getElementById("gfShareAudio");
+  const btnApply = document.getElementById("gfShareApply");
+  const statusEl = document.getElementById("gfShareStatus");
+  if (!pop || !selPre || !btnApply) return;
+
+  function findShareButton() {
+    const candidates = Array.from(document.querySelectorAll("button, [role='button']"));
+    return candidates.find(el => {
+      if (el.closest("#gfSharePopover")) return false;
+      const txt = ((el.getAttribute("aria-label") || "") + " " + (el.title || "") + " " + (el.id || "") + " " + (el.textContent || "")).toLowerCase();
+      return /\b(screen|share|écran|partage|stream)\b/.test(txt);
+    });
+  }
+
+  function positionPopover(anchor) {
+    const r = anchor.getBoundingClientRect();
+    const top = Math.min(window.innerHeight - 230, r.bottom + 8);
+    const left = Math.max(12, Math.min(window.innerWidth - 270, r.left - 40));
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+  }
+
+  function attachArrow() {
+    const shareBtn = findShareButton();
+    if (!shareBtn || shareBtn.dataset.gfShareArrowAttached) return;
+    shareBtn.dataset.gfShareArrowAttached = "1";
+    const arrow = document.createElement("span");
+    arrow.className = "gf-share-arrow";
+    arrow.textContent = "▾";
+    arrow.title = "Options partage d'écran";
+    arrow.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const opening = pop.style.display !== "block";
+      pop.style.display = opening ? "block" : "none";
+      if (opening) positionPopover(shareBtn);
+    });
+    shareBtn.appendChild(arrow);
+
+    const savedPreset = localStorage.getItem("gf_share_preset");
+    const savedAudio = localStorage.getItem("gf_share_audio");
+    if (savedPreset) selPre.value = savedPreset;
+    if (savedAudio !== null) selAud.value = savedAudio;
+  }
+
+  btnApply.addEventListener("click", async () => {
+    const [w, h, fps] = selPre.value.split("x").map(Number);
+    const wantAudio = selAud.value === "1";
+    localStorage.setItem("gf_share_preset", selPre.value);
+    localStorage.setItem("gf_share_audio", selAud.value);
+    statusEl.textContent = "Sélection de la fenêtre...";
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps } },
+        audio: wantAudio
+      });
+      const track = stream.getVideoTracks()[0];
+      let published = false;
+      const room = window.gfRoom || window.livekitRoom || window.room;
+      if (room && room.localParticipant && typeof room.localParticipant.publishTrack === "function") {
+        await room.localParticipant.publishTrack(track, { name: "screen" });
+        published = true;
+      }
+      window.dispatchEvent(new CustomEvent("gf:screen-changed", { detail: { width: w, height: h, fps, audio: wantAudio, stream } }));
+      statusEl.textContent = published ? "Partage actif." : "Flux prêt (relais vers l'app).";
+    } catch (e) {
+      statusEl.textContent = "Erreur : " + (e.message || e);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!pop.contains(e.target) && !e.target.closest(".gf-share-arrow")) {
+      pop.style.display = "none";
+    }
+  });
+
+  const obs = new MutationObserver(attachArrow);
+  obs.observe(document.body, { childList: true, subtree: true });
+  attachArrow();
+})();
+</script>
+<!-- /GF_SHARE_POPOVER -->
 </body>
 </html>
+
 
 
 
