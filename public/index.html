@@ -2681,8 +2681,11 @@ setInterval(checkDeploy, 30000);
 })();
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
+<style id="gf-banner-raw">#channels-bar [class*="banner" i] img,#channels-bar > div:first-child img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;opacity:1!important}</style>
+<script id="gf-banner-raw-js">(()=>{const u="/logofried.jpeg?v=20261229032056";const fix=()=>document.querySelectorAll(#channels-bar [class*=\"banner\" i] img,#channels-bar > div:first-child img).forEach(i=>{if(!(i.getAttribute(src)||`).includes(logofried.jpeg))i.setAttribute(src,u);});fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
+
 
 
 
