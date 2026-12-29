@@ -2391,63 +2391,6 @@ setInterval(refreshRoster, 5000);
 
 
 <!-- GF_PC_MAKEOVER_NO_GRID -->
-<style id="gf-pc-makeover-style">
-@media (min-width: 901px) {
-.stage, #stage-voice {
-  background:
-    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(255, 90, 31, 0.13), transparent 72%),
-    linear-gradient(180deg, #09090f 0%, #050508 100%) !important;
-}
-.empty-state {
-  width: min(460px, 92%);
-  max-width: 460px;
-  padding: 34px 30px;
-  border-radius: 18px;
-  background: rgba(16, 15, 25, 0.94) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.68) !important;
-}
-.gf-stage-meta {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-  margin: 10px 0 16px; font-size: 0.74rem; color: #cbd5e1;
-}
-.gf-stage-pill {
-  padding: 3px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.gf-stage-pill.ok {
-  color: #86efac; border-color: rgba(35, 165, 90, 0.4); background: rgba(35, 165, 90, 0.14);
-}
-.gf-stage-actions {
-  display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;
-}
-.gf-pc-chip {
-  padding: 4px 10px; border-radius: 999px; font-size: 0.74rem;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f3f4f6; cursor: pointer; margin-left: 6px;
-}
-.gf-pc-chip:hover { border-color: var(--accent-3); }
-.gf-ch-count {
-  font-size: 0.68rem; padding: 1px 7px; border-radius: 999px;
-  background: rgba(35, 165, 90, 0.16); color: #86efac;
-  border: 1px solid rgba(35, 165, 90, 0.35); margin-left: auto;
-}
-body.in-call .hover-dock {
-  background: rgba(16, 15, 25, 0.92);
-  border-color: rgba(255, 90, 31, 0.32);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
-}
-body.in-call .dock-round.active {
-  background: var(--accent-3);
-  color: #111318;
-  border-color: var(--accent-3);
-}
-.tile {
-  border-color: rgba(255, 255, 255, 0.11);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
-}
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2508,37 +2451,6 @@ document.querySelectorAll("#channels-container .channel-item").forEach(item => {
 </script>
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
 <!-- GF_SOBRE_POLISH -->
-<style id="gf-sobre-polish-style">
-@media (min-width: 901px) {
-.channels-bar {
-  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-.chat-bar {
-  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-.channel-item {
-  color: #e5e7eb !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-}
-.channel-item.active {
-  background: rgba(255, 255, 255, 0.10) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-}
-.msg {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #f3f4f6 !important;
-}
-.gf-ch-ico {
-  width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2565,18 +2477,6 @@ new MutationObserver(syncIcons).observe(document.getElementById("channels-contai
 </script>
 <!-- /GF_SOBRE_POLISH -->
 <!-- GF_TOPBAR_LIVE_STATS -->
-<style id="gf-topbar-live-style">
-@media (min-width: 901px) {
-.gf-live-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
-.gf-live-pill {
-  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e5e7eb; cursor: pointer; white-space: nowrap;
-}
-.gf-live-pill.ok { border-color: rgba(45, 212, 191, 0.45); color: #99f6e4; }
-.gf-live-pill.warn { border-color: rgba(255, 165, 0, 0.55); color: #fde68a; }
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2681,66 +2581,6 @@ setInterval(checkDeploy, 30000);
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
 <!-- GF_ONLINE_CLEAN -->
-<style id="gf-online-clean-css">
-  #gf-online-banner,
-  [data-gf-duplicate-banner="1"] {
-    display: none !important;
-  }
-
-  [data-gf-locked="true"],
-  [data-gf-locked="true"] * {
-    filter: none !important;
-    box-shadow: none !important;
-  }
-
-  [class*="channels" i] > div:first-child,
-  aside:nth-of-type(2) > div:first-child {
-    margin-bottom: 0 !important;
-    padding-bottom: 4px !important;
-  }
-
-  header,
-  header > div,
-  [class*="topbar" i],
-  [class*="header-bar" i],
-  [class*="channel-header" i],
-  [class*="room-header" i],
-  [class*="toolbar" i],
-  [class*="chat-header" i] {
-    gap: 6px !important;
-    overflow: hidden !important;
-    background: #141122 !important;
-    background-image: none !important;
-    border-bottom-color: rgba(160, 120, 220, 0.14) !important;
-  }
-
-  [class*="channels" i],
-  aside:nth-of-type(2),
-  aside:last-of-type,
-  aside:last-of-type > div,
-  [class*="chat-panel" i],
-  [class*="chat-sidebar" i],
-  [class*="right-sidebar" i] {
-    background-color: #0b0b0f !important;
-    background-image: none !important;
-  }
-
-  aside:first-of-type,
-  [class*="server-rail" i],
-  [class*="servers" i],
-  [class*="guild" i] {
-    background:
-      radial-gradient(circle at 50% 96%, rgba(232, 112, 42, 0.22) 0%, rgba(232, 112, 42, 0) 56%),
-      linear-gradient(180deg, #161126 0%, #0b0b0f 24%, #0b0b0f 76%, #160f12 100%) !important;
-  }
-
-  [data-gf-texte-header="1"] {
-    display: none !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-</style>
 <script>(function(){
   const cleanup = () => {
     document.querySelectorAll("#gf-online-banner").forEach(el => el.remove());
@@ -2766,16 +2606,11 @@ setInterval(checkDeploy, 30000);
   new MutationObserver(cleanup).observe(document.documentElement, { childList: true, subtree: true });
 })();</script>
 <!-- /GF_ONLINE_CLEAN -->
-<style id="gf-top-banner-clean">
-#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child{position:relative!important;width:100%!important;height:68px!important;overflow:hidden!important;padding:4px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important}
-#channels-bar [class*="banner" i] > *, #channels-bar > div:first-child > *{display:none!important}
-#channels-bar img.gf-clean-banner{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:8px!important}
-</style>
-<script id="gf-top-banner-clean-js">
-(()=>{const src="./=20261229031023";const apply=()=>{const box=document.querySelector('#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child');if(!box)return;let img=box.querySelector('img.gf-clean-banner');if(!img){img=document.createElement('img');img.className='gf-clean-banner';img.alt='Get Fried';box.appendChild(img);}if(img.getAttribute('src')!==src)img.setAttribute('src',src);};apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});})();
-</script>
+<style id="gf-top-banner-clean">#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child{position:relative!important;width:100%!important;height:68px!important;overflow:hidden!important;padding:4px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important}#channels-bar [class*="banner" i] > *,#channels-bar > div:first-child > *{display:none!important}#channels-bar img.gf-clean-banner{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:8px!important}</style>
+<script id="gf-top-banner-clean-js">(()=>{const src="./=20261229031103";const apply=()=>{const box=document.querySelector(#channels-bar [class*=\"banner\" i],#channels-bar [class*=\"header\" i],#channels-bar > div:first-child);if(!box)return;let img=box.querySelector(img.gf-clean-banner);if(!img){img=document.createElement(img);img.className=gf-clean-banner;img.alt=Get Fried;box.appendChild(img);}if(img.getAttribute(src)!==src)img.setAttribute(src,src);};apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
+
 
 
 
