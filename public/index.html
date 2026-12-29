@@ -2680,102 +2680,95 @@ setInterval(checkDeploy, 30000);
 })();
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
-<!-- GF_ONLINE_CHROME -->
-<style id="gf-online-chrome-css">
-/* Garder l'image de la bannière intacte, sans filtre ni recouvrement sur le logo */
-[data-gf-locked="true"],
-[data-gf-locked="true"] *,
-#gf-online-banner,
-#gf-online-banner img {
-filter: none !important;
-box-shadow: none !important;
-}
+<!-- GF_ONLINE_CLEAN -->
+<style id="gf-online-clean-css">
+  #gf-online-banner,
+  [data-gf-duplicate-banner="1"] {
+    display: none !important;
+  }
 
-#gf-online-banner {
-display: block !important;
-width: 100% !important;
-height: 78px !important;
-overflow: hidden !important;
-position: relative !important;
-background: #141224 !important;
-}
-#gf-online-banner img {
-width: 100% !important;
-height: 100% !important;
-object-fit: cover !important;
-object-position: center !important;
--webkit-mask-image:
-  linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
-  linear-gradient(180deg, #000 0%, #000 74%, transparent 100%) !important;
--webkit-mask-composite: source-in !important;
-mask-image:
-  linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
-  linear-gradient(180deg, #000 0%, #000 74%, transparent 100%) !important;
-mask-composite: intersect !important;
-}
+  [data-gf-locked="true"],
+  [data-gf-locked="true"] * {
+    filter: none !important;
+    box-shadow: none !important;
+  }
 
-/* Barre du haut jusqu'au clavardage : teinte bleutée/violette continue */
-header,
-[class*="topbar" i],
-[class*="header-bar" i],
-[class*="channel-header" i],
-[class*="room-header" i],
-[class*="toolbar" i],
-[class*="chat-header" i] {
-background: linear-gradient(90deg, #1b1533 0%, #171830 48%, #151b33 100%) !important;
-border-bottom-color: rgba(120, 145, 235, 0.20) !important;
-}
+  [class*="channels" i] > div:first-child,
+  aside:nth-of-type(2) > div:first-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 4px !important;
+  }
 
-/* Colonne gauche : raccord haut avec la bannière + lueur chaude en bas */
-aside:first-of-type,
-[class*="server-rail" i],
-[class*="servers" i],
-[class*="guild" i] {
-background:
-  radial-gradient(circle at 50% 96%, rgba(232, 112, 42, 0.22) 0%, rgba(232, 112, 42, 0) 56%),
-  linear-gradient(180deg, #1b1533 0%, #0b0b0f 24%, #0b0b0f 76%, #160f12 100%) !important;
-}
+  header,
+  header > div,
+  [class*="topbar" i],
+  [class*="header-bar" i],
+  [class*="channel-header" i],
+  [class*="room-header" i],
+  [class*="toolbar" i],
+  [class*="chat-header" i] {
+    gap: 6px !important;
+    overflow: hidden !important;
+    background: #141122 !important;
+    background-image: none !important;
+    border-bottom-color: rgba(160, 120, 220, 0.14) !important;
+  }
 
-/* Cacher uniquement l'en-tête TEXTE au-dessus de # général */
-[data-gf-texte-header="1"] {
-display: none !important;
-height: 0 !important;
-padding: 0 !important;
-margin: 0 !important;
-}
+  [class*="channels" i],
+  aside:nth-of-type(2),
+  aside:last-of-type,
+  aside:last-of-type > div,
+  [class*="chat-panel" i],
+  [class*="chat-sidebar" i],
+  [class*="right-sidebar" i] {
+    background-color: #0b0b0f !important;
+    background-image: none !important;
+  }
+
+  aside:first-of-type,
+  [class*="server-rail" i],
+  [class*="servers" i],
+  [class*="guild" i] {
+    background:
+      radial-gradient(circle at 50% 96%, rgba(232, 112, 42, 0.22) 0%, rgba(232, 112, 42, 0) 56%),
+      linear-gradient(180deg, #161126 0%, #0b0b0f 24%, #0b0b0f 76%, #160f12 100%) !important;
+  }
+
+  [data-gf-texte-header="1"] {
+    display: none !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 </style>
 <script>(function(){
-const mountBanner = () => {
-const channelCol = document.querySelector('[class*="channels" i], aside:nth-of-type(2)');
-if (channelCol && !document.getElementById("gf-online-banner")) {
-  const box = document.createElement("div");
-  box.id = "gf-online-banner";
-  box.setAttribute("data-gf-locked", "true");
-  const img = document.createElement("img");
-  img.src = "./assets/gf-online-banner.jpg?v=20261229015520";
-  img.alt = "GetFried";
-  box.appendChild(img);
-  channelCol.prepend(box);
-}
-document.querySelectorAll("div,span,p,h2,h3,header").forEach(el => {
-  if (el.closest('[data-gf-locked="true"]')) return;
-  const t = (el.textContent || "").trim();
-  if (/^texte$/i.test(t) && el.children.length === 0 && el.offsetHeight > 0 && el.offsetHeight <= 44) {
-    const box = el.closest('[class*="category" i], [class*="section" i], [class*="group" i]') || el.parentElement;
-    if (box && box.offsetHeight <= 52 && !box.querySelector('[href*="general"], [data-channel*="general"]')) {
-      box.setAttribute("data-gf-texte-header", "1");
-    } else {
-      el.setAttribute("data-gf-texte-header", "1");
+  const cleanup = () => {
+    document.querySelectorAll("#gf-online-banner").forEach(el => el.remove());
+    const channelCol = document.querySelector('[class*="channels" i], aside:nth-of-type(2)');
+    if (channelCol) {
+      const imgs = Array.from(channelCol.querySelectorAll("img"));
+      if (imgs.length > 1) {
+        imgs.slice(1).forEach(img => {
+          const wrap = img.closest("div,a,section,button") || img;
+          wrap.setAttribute("data-gf-duplicate-banner", "1");
+        });
+      }
     }
-  }
-});
-};
-mountBanner();
-new MutationObserver(mountBanner).observe(document.documentElement, { childList: true, subtree: true });
+    document.querySelectorAll("div,span,p,h2,h3,header").forEach(el => {
+      if (el.closest('[data-gf-locked="true"]')) return;
+      const t = (el.textContent || "").trim();
+      if (/^texte$/i.test(t) && el.children.length === 0 && el.offsetHeight > 0 && el.offsetHeight <= 44) {
+        el.setAttribute("data-gf-texte-header", "1");
+      }
+    });
+  };
+  cleanup();
+  new MutationObserver(cleanup).observe(document.documentElement, { childList: true, subtree: true });
 })();</script>
-<!-- /GF_ONLINE_CHROME -->
+<!-- /GF_ONLINE_CLEAN -->
 </body>
 </html>
+
 
 
 
