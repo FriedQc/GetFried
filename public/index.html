@@ -2395,124 +2395,122 @@ setInterval(refreshRoster, 5000);
 <style id="gf-pc-makeover-style">
 @media (min-width: 901px) {
 .stage, #stage-voice {
-  background: radial-gradient(circle at 50% 46%, rgba(255,90,31,.18), transparent 42%), radial-gradient(circle at 20% 85%, rgba(124,58,237,.16), transparent 48%), #06060a !important;
-  background-image: none;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(255, 90, 31, 0.13), transparent 72%),
+    linear-gradient(180deg, #09090f 0%, #050508 100%) !important;
 }
 .empty-state {
-  background: rgba(17,15,27,.94) !important;
-  border: 1px solid rgba(255,255,255,.12) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 26px 70px rgba(0,0,0,.68), 0 0 44px rgba(255,90,31,.16) !important;
-  backdrop-filter: blur(10px);
+  width: min(460px, 92%);
+  max-width: 460px;
+  padding: 34px 30px;
+  border-radius: 18px;
+  background: rgba(16, 15, 25, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.68) !important;
 }
-.gf-pc-quick { display: inline-flex; gap: 6px; margin-left: 6px; }
-.gf-pc-chip { padding: 4px 9px; border-radius: 999px; font-size: .74rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #f3f4f6; cursor: pointer; }
-.gf-pc-chip:hover { border-color: #ff5a1f; }
-.gf-ch-count { font-size: .68rem; padding: 1px 7px; border-radius: 999px; background: rgba(35,165,90,.16); color: #86efac; border: 1px solid rgba(35,165,90,.35); margin-left: auto; }
+.gf-stage-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  margin: 10px 0 16px; font-size: 0.74rem; color: #cbd5e1;
+}
+.gf-stage-pill {
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gf-stage-pill.ok {
+  color: #86efac; border-color: rgba(35, 165, 90, 0.4); background: rgba(35, 165, 90, 0.14);
+}
+.gf-stage-actions {
+  display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.gf-pc-chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 0.74rem;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3f4f6; cursor: pointer; margin-left: 6px;
+}
+.gf-pc-chip:hover { border-color: var(--accent-3); }
+.gf-ch-count {
+  font-size: 0.68rem; padding: 1px 7px; border-radius: 999px;
+  background: rgba(35, 165, 90, 0.16); color: #86efac;
+  border: 1px solid rgba(35, 165, 90, 0.35); margin-left: auto;
+}
+body.in-call .hover-dock {
+  background: rgba(16, 15, 25, 0.92);
+  border-color: rgba(255, 90, 31, 0.32);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+}
+body.in-call .dock-round.active {
+  background: var(--accent-3);
+  color: #111318;
+  border-color: var(--accent-3);
+}
+.tile {
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
 }
 </style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
+
 const pulse = document.getElementById("topbar-pulse");
-if (pulse && !document.getElementById("gf-pc-quick")) {
-const bar = document.createElement("div");
-bar.id = "gf-pc-quick"; bar.className = "gf-pc-quick";
-bar.innerHTML = '<button type="button" class="gf-pc-chip" id="gf-qa-cam">Caméra</button><button type="button" class="gf-pc-chip" id="gf-qa-screen">Écran</button><button type="button" class="gf-pc-chip" id="gf-qa-invite">Invitation</button>';
-pulse.insertAdjacentElement("afterend", bar);
-document.getElementById("gf-qa-cam").onclick = () => document.getElementById("dock-cam-btn")?.click();
-document.getElementById("gf-qa-screen").onclick = () => document.getElementById("dock-screen-btn")?.click();
-document.getElementById("gf-qa-invite").onclick = () => document.getElementById("copy-invite")?.click();
+if (pulse && !document.getElementById("gf-qa-invite")) {
+const inv = document.createElement("button");
+inv.type = "button";
+inv.className = "gf-pc-chip";
+inv.id = "gf-qa-invite";
+inv.textContent = "Invitation";
+inv.onclick = () => document.getElementById("copy-invite")?.click();
+pulse.insertAdjacentElement("afterend", inv);
 }
+
+const empty = document.getElementById("empty-state");
+const joinBtn = document.getElementById("join-btn");
+if (empty && joinBtn && !document.getElementById("gf-stage-meta")) {
+const meta = document.createElement("div");
+meta.id = "gf-stage-meta";
+meta.className = "gf-stage-meta";
+meta.innerHTML = '<span class="gf-stage-pill ok">LiveKit · Render</span><span class="gf-stage-pill" id="gf-codec-pill">VP9 · 8 Mbps</span><span class="gf-stage-pill" id="gf-room-pill">Prêt</span>';
+joinBtn.insertAdjacentElement("beforebegin", meta);
+
+const actions = document.createElement("div");
+actions.className = "gf-stage-actions";
+actions.innerHTML = '<button type="button" class="btn-small" id="gf-stage-share">Partager l\x27écran</button><button type="button" class="btn-small" id="gf-stage-copy">Copier l\x27invitation</button>';
+empty.appendChild(actions);
+
+document.getElementById("gf-stage-share").onclick = () => document.getElementById("dock-screen-btn")?.click();
+document.getElementById("gf-stage-copy").onclick = () => document.getElementById("copy-invite")?.click();
+
+setInterval(() => {
+  const codec = document.getElementById("codec-select")?.value?.toUpperCase() || "VP9";
+  const kbps = Math.round((Number(document.getElementById("bitrate-select")?.value || 8000000)) / 1000);
+  const cp = document.getElementById("gf-codec-pill");
+  if (cp) cp.textContent = codec + " · " + (kbps / 1000).toFixed(0) + " Mbps";
+  const live = document.body.classList.contains("in-call");
+  const rp = document.getElementById("gf-room-pill");
+  if (rp) rp.textContent = live ? "En appel" : "En attente";
+}, 500);
+}
+
 setInterval(() => {
 document.querySelectorAll("#channels-container .channel-item").forEach(item => {
   const next = item.nextElementSibling;
   const n = (next && next.classList.contains("voice-members")) ? next.querySelectorAll(".voice-member").length : 0;
   let b = item.querySelector(".gf-ch-count");
-  if (n > 0) { if (!b) { b = document.createElement("span"); b.className = "gf-ch-count"; item.appendChild(b); } b.textContent = n + (n > 1 ? " connectés" : " connecté"); }
-  else if (b) b.remove();
+  if (n > 0) {
+    if (!b) { b = document.createElement("span"); b.className = "gf-ch-count"; item.appendChild(b); }
+    b.textContent = n + (n > 1 ? " connectés" : " connecté");
+  } else if (b) {
+    b.remove();
+  }
 });
 }, 1000);
 })();
 </script>
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
-<!-- GF_STAGE_PRO -->
-<style id="gf-stage-pro-style">
-  @media (min-width: 901px) {
-    .empty-state {
-      width: min(520px, 92%);
-      max-width: 520px;
-      padding: 34px 30px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 0%, rgba(255,90,31,.16), transparent 60%), rgba(16,15,26,.94) !important;
-      border: 1px solid rgba(255,255,255,.12) !important;
-      box-shadow: 0 28px 80px rgba(0,0,0,.72), 0 0 56px rgba(255,90,31,.16) !important;
-    }
-    .gf-stage-meta {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-      margin: 8px 0 14px; font-size: .74rem; color: #cbd5e1;
-    }
-    .gf-stage-pill {
-      padding: 3px 10px; border-radius: 999px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-    }
-    .gf-stage-pill.ok { color: #86efac; border-color: rgba(35,165,90,.4); background: rgba(35,165,90,.14); }
-    .gf-wave {
-      display: flex; align-items: center; justify-content: center; gap: 3px;
-      height: 28px; margin: 0 auto 18px;
-    }
-    .gf-wave span {
-      width: 3.5px; height: 6px; border-radius: 999px;
-      background: linear-gradient(180deg, #ff7a45, #7c3aed);
-      transition: height .12s ease;
-    }
-    .gf-stage-actions { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  }
-</style>
-<script>
-(function(){
-  if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
-  const empty = document.getElementById("empty-state");
-  const joinBtn = document.getElementById("join-btn");
-  if (!empty || !joinBtn || document.getElementById("gf-stage-meta")) return;
-
-  const meta = document.createElement("div");
-  meta.id = "gf-stage-meta"; meta.className = "gf-stage-meta";
-  meta.innerHTML = '<span class="gf-stage-pill ok">LiveKit · Render</span><span class="gf-stage-pill" id="gf-codec-pill">VP9 · 8 Mbps</span><span class="gf-stage-pill" id="gf-room-pill">Prêt</span>';
-  joinBtn.insertAdjacentElement("beforebegin", meta);
-
-  const wave = document.createElement("div");
-  wave.id = "gf-wave"; wave.className = "gf-wave";
-  for (let i = 0; i < 24; i++) wave.appendChild(document.createElement("span"));
-  meta.insertAdjacentElement("afterend", wave);
-
-  const actions = document.createElement("div");
-  actions.className = "gf-stage-actions";
-  actions.innerHTML = '<button type="button" class="btn-small" id="gf-stage-share">Partager l\x27écran</button><button type="button" class="btn-small" id="gf-stage-copy">Copier l\x27invitation</button>';
-  empty.appendChild(actions);
-
-  document.getElementById("gf-stage-share").onclick = () => document.getElementById("dock-screen-btn")?.click();
-  document.getElementById("gf-stage-copy").onclick = () => document.getElementById("copy-invite")?.click();
-
-  setInterval(() => {
-    const codec = document.getElementById("codec-select")?.value?.toUpperCase() || "VP9";
-    const kbps = Math.round((Number(document.getElementById("bitrate-select")?.value || 8000000)) / 1000);
-    const cp = document.getElementById("gf-codec-pill");
-    if (cp) cp.textContent = codec + " · " + (kbps / 1000).toFixed(0) + " Mbps";
-    const live = document.body.classList.contains("in-call");
-    const rp = document.getElementById("gf-room-pill");
-    if (rp) rp.textContent = live ? "En appel" : "En attente";
-    const bars = wave.querySelectorAll("span");
-    bars.forEach((b, idx) => {
-      const amp = live ? (0.35 + 0.65 * Math.abs(Math.sin(Date.now() / 220 + idx * 0.55))) : (0.18 + 0.14 * Math.abs(Math.cos(idx * 0.9)));
-      b.style.height = Math.round(6 + amp * 22) + "px";
-    });
-  }, 160);
-})();
-</script>
-<!-- /GF_STAGE_PRO -->
 </body>
 </html>
+
 
 
 
