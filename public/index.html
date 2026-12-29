@@ -2233,8 +2233,27 @@ setTimeout(() => { if (isPortrait()) setDc("nav"); }, 400);
 })();
 </script>
 <!-- /GF_VOICE_ROSTER -->
+<!-- GF_VOICE_POLL -->
+<script>
+(function () {
+async function refreshRoster() {
+try {
+  const r = await fetch("/api/voice-roster", { cache: "no-store" });
+  if (!r.ok) return;
+  const data = await r.json();
+  if (data && data.rooms && typeof window.gfSetVoiceRoster === "function") {
+    window.gfSetVoiceRoster(data.rooms);
+  }
+} catch (_) {}
+}
+refreshRoster();
+setInterval(refreshRoster, 5000);
+})();
+</script>
+<!-- /GF_VOICE_POLL -->
 </body>
 </html>
+
 
 
 
