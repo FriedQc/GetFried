@@ -724,12 +724,12 @@
     const isConstrainedBrowser = /PlayStation|Xbox|SmartTV|Nintendo|CrOS/i.test(navigator.userAgent);
     const EMOJIS = ['😂','🔥','💀','🫡','👀','GG','❤️','💯','🎉','🤝','🤡','⚡','🎧','🎮','🍻','🚀','😮','👍'].map(e => e === 'GG' ? '🏆' : e);
 
-    const DEFAULT_SERVERS = [{ id: 'srv_gf', name: 'Get Fried', abbr: 'GF', icon: '', banner: '', channels: ['Lounge', 'Gaming', 'Stream', 'Studio'] }];
+    const DEFAULT_SERVERS = [{ id: 'srv_gf', name: 'Get Fried', abbr: 'GF', icon: '', banner: '', channels: ['Gaming', 'Stream', 'Studio'] }];
     let servers = JSON.parse(localStorage.getItem('gf_servers') || 'null') || DEFAULT_SERVERS;
     let activeServerId = localStorage.getItem('gf_active_server') || servers[0].id;
     if (!servers.find(s => s.id === activeServerId)) activeServerId = servers[0].id;
 
-    let currentRoomName = servers.find(s => s.id === activeServerId).channels[0] || 'Lounge';
+    let currentRoomName = servers.find(s => s.id === activeServerId).channels[0] || 'Gaming';
     let activeView = 'voice';
     let editingServerId = null;
     let emojiTargetInput = null;
@@ -862,7 +862,7 @@
     function selectServer(srvId) {
       activeServerId = srvId;
       const srv = getActiveServer();
-      currentRoomName = srv.channels[0] || 'Lounge';
+      currentRoomName = srv.channels[0] || 'Gaming';
       activeView = 'text';
       saveServers(); renderServers(); renderChannels(); syncMainView();
     }
@@ -896,7 +896,7 @@
               action: () => {
                 if (servers.length <= 1) return toast('Au moins 1 serveur requis');
                 servers = servers.filter(s => s.id !== srv.id);
-                activeServerId = servers[0].id; currentRoomName = servers[0].channels[0] || 'Lounge';
+                activeServerId = servers[0].id; currentRoomName = servers[0].channels[0] || 'Gaming';
                 saveServers(); renderServers(); renderChannels(); syncMainView(); toast('Serveur supprimé');
               }
             });
@@ -1314,7 +1314,7 @@
     $('srv-modal-delete').onclick = () => {
       if (servers.length <= 1) return toast('Au moins 1 serveur requis');
       servers = servers.filter(s => s.id !== editingServerId);
-      activeServerId = servers[0].id; currentRoomName = servers[0].channels[0] || 'Lounge';
+      activeServerId = servers[0].id; currentRoomName = servers[0].channels[0] || 'Gaming';
       saveServers(); renderServers(); renderChannels(); syncMainView(); serverModal.classList.remove('open'); toast('Serveur supprimé');
     };
 
@@ -1648,135 +1648,7 @@ applyProfile(saved);
 
 
 
-<!-- GF_SERVER_CTX_MENU -->
-<style>
-  #gf-srv-menu {
-    position: fixed; z-index: 999999; min-width: 210px;
-    background: #181822; border: 1px solid #303046; border-radius: 10px;
-    padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.55);
-    display: none; flex-direction: column; gap: 2px; font-family: system-ui, sans-serif;
-  }
-  #gf-srv-menu button {
-    width: 100%; text-align: left; border: 0; border-radius: 6px;
-    background: transparent; color: #ececf4; padding: 9px 10px;
-    font-size: 0.88rem; cursor: pointer;
-  }
-  #gf-srv-menu button:hover { background: rgba(234, 88, 12, 0.25); color: #fff; }
-  #gf-srv-menu .gf-sep { height: 1px; background: #2d2d40; margin: 4px 2px; }
-  #gf-srv-menu .gf-danger { color: #f87171; }
-</style>
-<div id="gf-srv-menu" role="menu">
-  <button type="button" data-act="open">Ouvrir # général</button>
-  <div class="gf-sep"></div>
-  <button type="button" data-act="icon">Changer l'icône du serveur</button>
-  <button type="button" data-act="banner">Changer la bannière</button>
-  <button type="button" data-act="rename">Renommer le serveur</button>
-  <div class="gf-sep"></div>
-  <button type="button" data-act="reset" class="gf-danger">Réinitialiser l'apparence</button>
-</div>
-<script>
-(function () {
-  const menu = document.getElementById("gf-srv-menu");
-  const titleEl = document.getElementById("server-title");
-  let activeIconEl = null;
 
-  function applySaved() {
-    const savedName = localStorage.getItem("gf_srv_name");
-    const savedIcon = localStorage.getItem("gf_srv_icon");
-    const savedBanner = localStorage.getItem("gf_srv_banner");
-    if (savedName && titleEl) titleEl.textContent = savedName;
-    if (savedIcon) {
-      document.querySelectorAll('.server-icon, .guild-icon, [data-server-icon]').forEach(el => {
-        el.style.backgroundImage = url("");
-        el.style.backgroundSize = "cover";
-        el.style.backgroundPosition = "center";
-        if (el.tagName !== "IMG") el.textContent = "";
-      });
-    }
-    if (savedBanner) {
-      const hdr = titleEl ? titleEl.closest("div, header, section") : null;
-      if (hdr) {
-        hdr.style.backgroundImage = linear-gradient(rgba(10,10,18,.55), rgba(10,10,18,.75)), url("");
-        hdr.style.backgroundSize = "cover";
-        hdr.style.backgroundPosition = "center";
-      }
-    }
-  }
-
-  function pickImage(cb) {
-    const input = document.createElement("input");
-    input.type = "file"; input.accept = "image/*";
-    input.onchange = () => {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => cb(r.result);
-      r.readAsDataURL(file);
-    };
-    input.click();
-  }
-
-  document.addEventListener("contextmenu", e => {
-    const target = e.target.closest('.server-icon, .guild-icon, [data-server-icon], #server-title');
-    if (!target) return;
-    e.preventDefault();
-    e.stopPropagation();
-    activeIconEl = target;
-    menu.style.display = "flex";
-    const x = Math.min(e.clientX, window.innerWidth - 230);
-    const y = Math.min(e.clientY, window.innerHeight - 220);
-    menu.style.left = Math.max(8, x) + "px";
-    menu.style.top = Math.max(8, y) + "px";
-  }, true);
-
-  document.addEventListener("click", e => {
-    if (!e.target.closest("#gf-srv-menu")) menu.style.display = "none";
-  });
-
-  menu.addEventListener("click", e => {
-    const btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    const act = btn.dataset.act;
-    menu.style.display = "none";
-
-    if (act === "open") {
-      const gen = Array.from(document.querySelectorAll("button, a, div")).find(el => (el.textContent || "").trim() === "# général");
-      if (gen) gen.click();
-    } else if (act === "icon") {
-      pickImage(dataUrl => {
-        localStorage.setItem("gf_srv_icon", dataUrl);
-        if (activeIconEl) {
-          activeIconEl.style.backgroundImage = url("");
-          activeIconEl.style.backgroundSize = "cover";
-          activeIconEl.style.backgroundPosition = "center";
-          if (activeIconEl.tagName !== "IMG") activeIconEl.textContent = "";
-        }
-        applySaved();
-      });
-    } else if (act === "banner") {
-      pickImage(dataUrl => {
-        localStorage.setItem("gf_srv_banner", dataUrl);
-        applySaved();
-      });
-    } else if (act === "rename") {
-      const cur = (titleEl && titleEl.textContent) || "Get Fried";
-      const next = prompt("Nouveau nom du serveur :", cur);
-      if (next && next.trim()) {
-        localStorage.setItem("gf_srv_name", next.trim());
-        applySaved();
-      }
-    } else if (act === "reset") {
-      localStorage.removeItem("gf_srv_icon");
-      localStorage.removeItem("gf_srv_banner");
-      localStorage.removeItem("gf_srv_name");
-      location.reload();
-    }
-  });
-
-  applySaved();
-})();
-</script>
-<!-- /GF_SERVER_CTX_MENU -->
 
 
 
@@ -1794,54 +1666,7 @@ body { zoom: 0.85; }
 
 
 
-<!-- GF_VOICE_PRESENCE -->
-<style>
-.gf-vp-list {
-display: flex; flex-wrap: wrap; gap: 4px;
-margin: 4px 0 6px 12px; padding-left: 8px;
-border-left: 2px solid rgba(234, 88, 12, 0.45);
-}
-.gf-vp-chip {
-display: inline-flex; align-items: center; gap: 5px;
-font-size: 0.75rem; color: #d5d7e2; background: #1e202c;
-border-radius: 999px; padding: 2px 8px 2px 3px;
-}
-.gf-vp-av {
-width: 18px; height: 18px; border-radius: 50%;
-background: #ea580c; color: #fff; font-weight: 700; font-size: 0.68rem;
-display: inline-flex; align-items: center; justify-content: center;
-}
-</style>
-<script>
-(function () {
-function syncVoicePresence() {
-const state = window.__GF_VOICE_USERS__ || window.voiceParticipants || null;
-const voiceRows = Array.from(document.querySelectorAll("button, a, div, li")).filter(el => {
-  const t = (el.dataset && (el.dataset.channel || el.dataset.room)) || "";
-  return t && el.children.length <= 2;
-});
-if (!state || typeof state !== "object") return;
-voiceRows.forEach(row => {
-  const key = row.dataset.channel || row.dataset.room;
-  const users = Array.isArray(state[key]) ? state[key] : [];
-  let box = row.nextElementSibling;
-  if (!box || !box.classList || !box.classList.contains("gf-vp-list")) {
-    box = document.createElement("div");
-    box.className = "gf-vp-list";
-    row.insertAdjacentElement("afterend", box);
-  }
-  box.innerHTML = users.map(u => {
-    const name = typeof u === "string" ? u : (u.name || u.username || "User");
-    const init = name.trim().slice(0, 1).toUpperCase() || "?";
-    return <span class="gf-vp-chip"><span class="gf-vp-av"></span></span>;
-  }).join("");
-  box.style.display = users.length ? "flex" : "none";
-});
-}
-setInterval(syncVoicePresence, 1500);
-})();
-</script>
-<!-- /GF_VOICE_PRESENCE -->
+
 <!-- GF_DISCORD_PORTRAIT -->
 <style>
 .gf-dc-bar { display: none; }
@@ -2563,122 +2388,59 @@ setInterval(refreshRoster, 5000);
 })();
 </script>
 <!-- /GF_SHARE_POPOVER -->
-<!-- GF_MOBILE_DRAWER_FIX -->
-<script>
-(function(){
-if (window.matchMedia && !window.matchMedia("(max-width: 900px)").matches) return;
-document.addEventListener("click", function(e){
-const btn = e.target.closest("button,a,[role=button]");
-if (!btn) return;
-const t = (btn.textContent || "").toLowerCase();
-const servers = document.querySelector("#servers-drawer,.servers-drawer,.server-sidebar,[data-drawer='servers']");
-const channels = document.querySelector("#channels-drawer,.channels-drawer,.channel-sidebar,[data-drawer='channels']");
-if (/salon|vocal|channel/.test(t) && servers) servers.classList.remove("open","active","show");
-if (/serveur|server/.test(t) && channels) channels.classList.remove("open","active","show");
-}, true);
-})();
-</script>
-<!-- /GF_MOBILE_DRAWER_FIX -->
-<!-- GF_MOBILE_STREAM_MENU_HIDE -->
-<style>
-@media (max-width: 600px) and (orientation: portrait) {
-body.gf-on-stream [aria-label*="menu" i],
-body.gf-on-stream [data-testid*="menu" i],
-body.gf-on-stream .hamburger,
-body.gf-on-stream .menu-btn,
-body.gf-on-stream .drawer-toggle {
-  display: none !important;
+
+
+
+<!-- GF_PC_MAKEOVER_NO_GRID -->
+<style id="gf-pc-makeover-style">
+@media (min-width: 901px) {
+.stage, #stage-voice {
+  background: radial-gradient(circle at 50% 46%, rgba(255,90,31,.18), transparent 42%), radial-gradient(circle at 20% 85%, rgba(124,58,237,.16), transparent 48%), #06060a !important;
+  background-image: none;
 }
+.empty-state {
+  background: rgba(17,15,27,.94) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 26px 70px rgba(0,0,0,.68), 0 0 44px rgba(255,90,31,.16) !important;
+  backdrop-filter: blur(10px);
+}
+.gf-pc-quick { display: inline-flex; gap: 6px; margin-left: 6px; }
+.gf-pc-chip { padding: 4px 9px; border-radius: 999px; font-size: .74rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #f3f4f6; cursor: pointer; }
+.gf-pc-chip:hover { border-color: #ff5a1f; }
+.gf-ch-count { font-size: .68rem; padding: 1px 7px; border-radius: 999px; background: rgba(35,165,90,.16); color: #86efac; border: 1px solid rgba(35,165,90,.35); margin-left: auto; }
 }
 </style>
 <script>
 (function(){
-function syncRoute(){
-const h = (location.pathname + location.hash + " " + document.body.innerText.slice(0, 400)).toLowerCase();
-const isStream = /\/stream\b|#stream\b/.test(location.pathname + location.hash) || document.querySelector('[data-view="stream"].active,[data-page="stream"].active');
-document.body.classList.toggle("gf-on-stream", Boolean(isStream));
+if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
+const pulse = document.getElementById("topbar-pulse");
+if (pulse && !document.getElementById("gf-pc-quick")) {
+const bar = document.createElement("div");
+bar.id = "gf-pc-quick"; bar.className = "gf-pc-quick";
+bar.innerHTML = '<button type="button" class="gf-pc-chip" id="gf-qa-cam">Caméra</button><button type="button" class="gf-pc-chip" id="gf-qa-screen">Écran</button><button type="button" class="gf-pc-chip" id="gf-qa-invite">Invitation</button>';
+pulse.insertAdjacentElement("afterend", bar);
+document.getElementById("gf-qa-cam").onclick = () => document.getElementById("dock-cam-btn")?.click();
+document.getElementById("gf-qa-screen").onclick = () => document.getElementById("dock-screen-btn")?.click();
+document.getElementById("gf-qa-invite").onclick = () => document.getElementById("copy-invite")?.click();
 }
-window.addEventListener("hashchange", syncRoute);
-window.addEventListener("popstate", syncRoute);
-setInterval(syncRoute, 600);
+setInterval(() => {
+document.querySelectorAll("#channels-container .channel-item").forEach(item => {
+  const next = item.nextElementSibling;
+  const n = (next && next.classList.contains("voice-members")) ? next.querySelectorAll(".voice-member").length : 0;
+  let b = item.querySelector(".gf-ch-count");
+  if (n > 0) { if (!b) { b = document.createElement("span"); b.className = "gf-ch-count"; item.appendChild(b); } b.textContent = n + (n > 1 ? " connectés" : " connecté"); }
+  else if (b) b.remove();
+});
+}, 1000);
 })();
 </script>
-<!-- /GF_MOBILE_STREAM_MENU_HIDE -->
-<!-- GF_MOBILE_CHANNELS_FIX -->
-<style>
-  @media (max-width: 768px) and (orientation: portrait) {
-    .gf-force-channels-open {
-      display: flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      transform: none !important;
-      pointer-events: auto !important;
-    }
-  }
-</style>
-<script>
-(function(){
-  const isPortraitMobile = () => window.matchMedia && window.matchMedia("(max-width: 768px) and (orientation: portrait)").matches;
-
-  function findChannelsPanel(){
-    const candidates = [...document.querySelectorAll("aside,nav,section,div")];
-    return candidates.find(el => {
-      const txt = (el.innerText || "");
-      const hasRooms = /Lounge/i.test(txt) && /Gaming/i.test(txt) && /Studio/i.test(txt);
-      const isWholePage = el === document.body || el.id === "root" || el.id === "app";
-      return hasRooms && !isWholePage && el.offsetHeight > 80 && el.offsetHeight < window.innerHeight * 1.2;
-    });
-  }
-
-  function clearStuckBackdrops(){
-    document.querySelectorAll("[class*='backdrop'],[class*='overlay'],[class*='scrim']").forEach(el => {
-      const st = getComputedStyle(el);
-      if (st.position === "fixed" && parseFloat(st.opacity || "0") === 0) {
-        el.style.pointerEvents = "none";
-      }
-    });
-  }
-
-  function openChannelsPanel(){
-    if (!isPortraitMobile()) return;
-    clearStuckBackdrops();
-    const panel = findChannelsPanel();
-    if (!panel) return;
-    panel.classList.add("gf-force-channels-open");
-    panel.removeAttribute("hidden");
-    panel.setAttribute("aria-hidden", "false");
-    panel.style.display = "flex";
-    panel.style.visibility = "visible";
-    panel.style.opacity = "1";
-    panel.style.transform = "translateX(0)";
-    panel.style.zIndex = "40";
-  }
-
-  document.addEventListener("click", function(e){
-    if (!isPortraitMobile()) return;
-    const target = e.target.closest("button,a,[role=tab],[role=button]");
-    if (!target) return;
-    const label = (target.innerText || target.getAttribute("aria-label") || "").trim().toLowerCase();
-
-    if (/salon|salons|channels|vocal/.test(label)) {
-      setTimeout(openChannelsPanel, 40);
-      setTimeout(openChannelsPanel, 180);
-    }
-
-    if (/stream/.test(label)) {
-      const panel = findChannelsPanel();
-      if (panel) {
-        panel.classList.remove("gf-force-channels-open");
-        panel.style.transform = "";
-        panel.style.zIndex = "";
-      }
-    }
-  }, true);
-})();
-</script>
-<!-- /GF_MOBILE_CHANNELS_FIX -->
+<!-- /GF_PC_MAKEOVER_NO_GRID -->
 </body>
 </html>
+
+
+
 
 
 
