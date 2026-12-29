@@ -433,7 +433,7 @@
       <div class="voice-top">
         <div>
           <div class="voice-status-text">Voix connectée</div>
-          <div class="voice-room-sub" id="voice-room-sub">Lounge</div>
+          <div class="voice-room-sub" id="voice-room-sub">Gaming</div>
         </div>
         <button class="hangup-circle" id="leave-btn" title="Déconnecter">
           <svg class="svg-ico" viewBox="0 0 24 24"><use href="#ico-phone-hangup"/></svg>
@@ -463,7 +463,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button class="icon-btn" id="toggle-drawer" title="Rabattre/ouvrir les salons"><svg class="svg-ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg></button>
-        <div class="room-title" id="topbar-room">Lounge</div>
+        <div class="room-title" id="topbar-room">Gaming</div>
       </div>
 
       <div class="topbar-pulse" id="topbar-pulse">
@@ -488,7 +488,7 @@
     <main class="stage" id="stage-voice">
       <div class="empty-state" id="empty-state">
         <img src="logo.png" alt="Get Fried" />
-        <h2 id="target-room">Lounge</h2>
+        <h2 id="target-room">Gaming</h2>
         <button class="btn-primary" id="join-btn">Rejoindre le salon</button>
       </div>
 
@@ -913,7 +913,7 @@
           const name = prompt('Nom du nouveau serveur :');
           if (!name || !name.trim()) return;
           const id = 'srv_' + Date.now();
-          servers.push({ id, name: name.trim(), abbr: name.trim().slice(0, 2).toUpperCase(), icon: '', banner: '', channels: ['Lounge', 'Gaming'] });
+          servers.push({ id, name: name.trim(), abbr: name.trim().slice(0, 2).toUpperCase(), icon: '', banner: '', channels: ['Gaming', 'Stream'] });
           selectServer(id); toast('Serveur créé');
         };
         serversBar.appendChild(addBtn);
@@ -2438,6 +2438,7 @@ document.querySelectorAll("#channels-container .channel-item").forEach(item => {
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
 </body>
 </html>
+
 
 
 
