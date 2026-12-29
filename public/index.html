@@ -2251,8 +2251,175 @@ setInterval(refreshRoster, 5000);
 })();
 </script>
 <!-- /GF_VOICE_POLL -->
+<!-- GF_CAM_POPOVER -->
+<style>
+  .gf-cam-arrow {
+    margin-left: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 1;
+    opacity: .85;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .gf-cam-arrow:hover { background: rgba(255,255,255,.12); opacity: 1; }
+  #gfCamPopover {
+    position: fixed;
+    z-index: 9999;
+    min-width: 250px;
+    background: #14161f;
+    color: #f4f4f6;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.55);
+    display: none;
+    font-size: 12px;
+  }
+  #gfCamPopover label { display: block; opacity: .75; margin: 6px 0 3px; font-size: 11px; }
+  #gfCamPopover select, #gfCamPopover button {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: #1f2330;
+    color: #fff;
+    padding: 6px 8px;
+  }
+  #gfCamPopover .gf-cam-apply {
+    margin-top: 8px;
+    background: #ea580c;
+    border-color: transparent;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #gfCamPopover .gf-cam-status { margin-top: 6px; font-size: 11px; opacity: .8; min-height: 14px; }
+</style>
+<div id="gfCamPopover" role="dialog" aria-label="Paramètres caméra">
+  <div style="font-weight:600;margin-bottom:4px;">Caméra rapide</div>
+  <label for="gfCamDevice">Périphérique</label>
+  <select id="gfCamDevice"></select>
+  <label for="gfCamPreset">Qualité</label>
+  <select id="gfCamPreset">
+    <option value="1280x720x30">720p 30 FPS</option>
+    <option value="1920x1080x30" selected>1080p 30 FPS</option>
+    <option value="1920x1080x60">1080p 60 FPS</option>
+  </select>
+  <button type="button" class="gf-cam-apply" id="gfCamApply">Appliquer la caméra</button>
+  <div class="gf-cam-status" id="gfCamStatus"></div>
+</div>
+<script>
+(function () {
+  const pop = document.getElementById("gfCamPopover");
+  const selDev = document.getElementById("gfCamDevice");
+  const selPre = document.getElementById("gfCamPreset");
+  const btnApply = document.getElementById("gfCamApply");
+  const statusEl = document.getElementById("gfCamStatus");
+  if (!pop || !selDev || !btnApply) return;
+
+  function findCamButton() {
+    const candidates = Array.from(document.querySelectorAll("button, [role='button']"));
+    return candidates.find(el => {
+      if (el.closest("#gfCamPopover")) return false;
+      const txt = ((el.getAttribute("aria-label") || "") + " " + (el.title || "") + " " + (el.id || "") + " " + (el.textContent || "")).toLowerCase();
+      return /\b(cam|camera|caméra|webcam)\b/.test(txt);
+    });
+  }
+
+  async function loadDevices() {
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+      const saved = localStorage.getItem("gf_cam_device_id") || "";
+      selDev.innerHTML = "";
+      devs.forEach((d, i) => {
+        const opt = document.createElement("option");
+        opt.value = d.deviceId;
+        opt.textContent = d.label || ("Caméra " + (i + 1));
+        if (d.deviceId === saved) opt.selected = true;
+        selDev.appendChild(opt);
+      });
+    } catch (e) {
+      statusEl.textContent = "Permissions caméra requises.";
+    }
+  }
+
+  function positionPopover(anchor) {
+    const r = anchor.getBoundingClientRect();
+    const top = Math.min(window.innerHeight - 230, r.bottom + 8);
+    const left = Math.max(12, Math.min(window.innerWidth - 270, r.left - 40));
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+  }
+
+  function attachArrow() {
+    const camBtn = findCamButton();
+    if (!camBtn || camBtn.dataset.gfArrowAttached) return;
+    camBtn.dataset.gfArrowAttached = "1";
+    const arrow = document.createElement("span");
+    arrow.className = "gf-cam-arrow";
+    arrow.textContent = "▾";
+    arrow.title = "Options caméra";
+    arrow.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const opening = pop.style.display !== "block";
+      pop.style.display = opening ? "block" : "none";
+      if (opening) {
+        positionPopover(camBtn);
+        await loadDevices();
+      }
+    });
+    camBtn.appendChild(arrow);
+
+    const savedPreset = localStorage.getItem("gf_cam_preset");
+    if (savedPreset) selPre.value = savedPreset;
+  }
+
+  btnApply.addEventListener("click", async () => {
+    const deviceId = selDev.value;
+    const [w, h, fps] = selPre.value.split("x").map(Number);
+    localStorage.setItem("gf_cam_device_id", deviceId);
+    localStorage.setItem("gf_cam_preset", selPre.value);
+    statusEl.textContent = "Application...";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps } },
+        audio: false
+      });
+      const track = stream.getVideoTracks()[0];
+      let replaced = false;
+      const room = window.gfRoom || window.livekitRoom || window.room;
+      if (room && room.localParticipant) {
+        const pub = Array.from(room.localParticipant.videoTrackPublications.values())[0];
+        if (pub && pub.track && typeof pub.track.replaceTrack === "function") {
+          await pub.track.replaceTrack(track);
+          replaced = true;
+        } else if (typeof room.localParticipant.publishTrack === "function") {
+          await room.localParticipant.publishTrack(track);
+          replaced = true;
+        }
+      }
+      window.dispatchEvent(new CustomEvent("gf:camera-changed", { detail: { deviceId, width: w, height: h, fps, track } }));
+      statusEl.textContent = replaced ? "Caméra mise à jour en direct." : "Préférence enregistrée (re-toggle cam).";
+    } catch (e) {
+      statusEl.textContent = "Erreur : " + (e.message || e);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!pop.contains(e.target) && !e.target.closest(".gf-cam-arrow")) {
+      pop.style.display = "none";
+    }
+  });
+
+  const obs = new MutationObserver(attachArrow);
+  obs.observe(document.body, { childList: true, subtree: true });
+  attachArrow();
+})();
+</script>
+<!-- /GF_CAM_POPOVER -->
 </body>
 </html>
+
 
 
 
