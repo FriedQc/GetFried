@@ -2508,8 +2508,66 @@ document.querySelectorAll("#channels-container .channel-item").forEach(item => {
 })();
 </script>
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
+<!-- GF_SOBRE_POLISH -->
+<style id="gf-sobre-polish-style">
+@media (min-width: 901px) {
+.channels-bar {
+  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.chat-bar {
+  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.channel-item {
+  color: #e5e7eb !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.channel-item.active {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+.msg {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f3f4f6 !important;
+}
+.gf-ch-ico {
+  width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+}
+</style>
+<script>
+(function(){
+if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
+const icons = {
+gaming: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 12h4M10 10v4M15.5 11.5h.01M17.5 13h.01"/></svg>',
+stream: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.5 6.5 0 0 0 0 9M16.5 7.5a6.5 6.5 0 0 1 0 9"/></svg>',
+studio: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="12" width="4" height="6" rx="1.5"/><rect x="17" y="12" width="4" height="6" rx="1.5"/></svg>'
+};
+function syncIcons(){
+document.querySelectorAll("#channels-container .channel-item").forEach(item => {
+  if (item.querySelector(".gf-ch-ico")) return;
+  const label = item.querySelector("span");
+  const name = (label ? label.textContent : item.textContent || "").trim().toLowerCase();
+  const svg = name.includes("game") ? icons.gaming : name.includes("stream") ? icons.stream : icons.studio;
+  const span = document.createElement("span");
+  span.className = "gf-ch-ico";
+  span.innerHTML = svg;
+  item.prepend(span);
+});
+}
+syncIcons();
+new MutationObserver(syncIcons).observe(document.getElementById("channels-container") || document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- /GF_SOBRE_POLISH -->
 </body>
 </html>
+
 
 
 
