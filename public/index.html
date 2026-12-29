@@ -2579,8 +2579,34 @@ if (/serveur|server/.test(t) && channels) channels.classList.remove("open","acti
 })();
 </script>
 <!-- /GF_MOBILE_DRAWER_FIX -->
+<!-- GF_MOBILE_STREAM_MENU_HIDE -->
+<style>
+@media (max-width: 600px) and (orientation: portrait) {
+body.gf-on-stream [aria-label*="menu" i],
+body.gf-on-stream [data-testid*="menu" i],
+body.gf-on-stream .hamburger,
+body.gf-on-stream .menu-btn,
+body.gf-on-stream .drawer-toggle {
+  display: none !important;
+}
+}
+</style>
+<script>
+(function(){
+function syncRoute(){
+const h = (location.pathname + location.hash + " " + document.body.innerText.slice(0, 400)).toLowerCase();
+const isStream = /\/stream\b|#stream\b/.test(location.pathname + location.hash) || document.querySelector('[data-view="stream"].active,[data-page="stream"].active');
+document.body.classList.toggle("gf-on-stream", Boolean(isStream));
+}
+window.addEventListener("hashchange", syncRoute);
+window.addEventListener("popstate", syncRoute);
+setInterval(syncRoute, 600);
+})();
+</script>
+<!-- /GF_MOBILE_STREAM_MENU_HIDE -->
 </body>
 </html>
+
 
 
 
