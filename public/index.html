@@ -2565,8 +2565,125 @@ new MutationObserver(syncIcons).observe(document.getElementById("channels-contai
 })();
 </script>
 <!-- /GF_SOBRE_POLISH -->
+<!-- GF_TOPBAR_LIVE_STATS -->
+<style id="gf-topbar-live-style">
+@media (min-width: 901px) {
+.gf-live-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+.gf-live-pill {
+  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e7eb; cursor: pointer; white-space: nowrap;
+}
+.gf-live-pill.ok { border-color: rgba(45, 212, 191, 0.45); color: #99f6e4; }
+.gf-live-pill.warn { border-color: rgba(255, 165, 0, 0.55); color: #fde68a; }
+}
+</style>
+<script>
+(function(){
+if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
+const host = document.getElementById("gf-qa-invite") || document.getElementById("topbar-pulse");
+if (!host || document.getElementById("gf-live-wrap")) return;
+
+const wrap = document.createElement("div");
+wrap.id = "gf-live-wrap";
+wrap.className = "gf-live-wrap";
+
+const statsPill = document.createElement("span");
+statsPill.id = "gf-rtc-stats";
+statsPill.className = "gf-live-pill";
+statsPill.textContent = "TX 0.0 · RX 0.0 Mbps · 0 Mo";
+
+const deployBtn = document.createElement("button");
+deployBtn.type = "button";
+deployBtn.id = "gf-render-status";
+deployBtn.className = "gf-live-pill ok";
+deployBtn.textContent = "Render: vérif...";
+
+wrap.append(statsPill, deployBtn);
+host.insertAdjacentElement("afterend", wrap);
+
+const peers = new Set();
+const OrigRTC = window.RTCPeerConnection;
+if (OrigRTC && !OrigRTC.__gfWrapped) {
+function WrappedRTC(...args) {
+  const pc = new OrigRTC(...args);
+  peers.add(pc);
+  return pc;
+}
+WrappedRTC.prototype = OrigRTC.prototype;
+Object.setPrototypeOf(WrappedRTC, OrigRTC);
+WrappedRTC.__gfWrapped = true;
+window.RTCPeerConnection = WrappedRTC;
+}
+
+let prevTx = 0, prevRx = 0, prevTs = 0, sessionBytes = 0;
+function fmtVol(b) {
+return b >= 1e9 ? (b / 1e9).toFixed(2) + " Go" : Math.round(b / 1e6) + " Mo";
+}
+
+async function sampleStats() {
+let tx = 0, rx = 0;
+for (const pc of peers) {
+  if (pc.connectionState === "closed") { peers.delete(pc); continue; }
+  try {
+    const rep = await pc.getStats();
+    rep.forEach(r => {
+      if (r.type === "outbound-rtp" && !r.isRemote && typeof r.bytesSent === "number") tx += r.bytesSent;
+      if (r.type === "inbound-rtp" && !r.isRemote && typeof r.bytesReceived === "number") rx += r.bytesReceived;
+    });
+  } catch {}
+}
+const now = performance.now();
+if (prevTs > 0 && now > prevTs) {
+  const dt = (now - prevTs) / 1000;
+  const dTx = Math.max(0, tx - prevTx);
+  const dRx = Math.max(0, rx - prevRx);
+  sessionBytes += dTx + dRx;
+  const txMbps = ((dTx * 8) / dt / 1e6).toFixed(1);
+  const rxMbps = ((dRx * 8) / dt / 1e6).toFixed(1);
+  statsPill.textContent = "TX " + txMbps + " · RX " + rxMbps + " Mbps · " + fmtVol(sessionBytes);
+}
+prevTx = tx; prevRx = rx; prevTs = now;
+}
+
+let lastTag = "";
+async function checkDeploy() {
+try {
+  const res = await fetch(window.location.pathname + "?_gf_check=" + Date.now(), { cache: "no-store" });
+  const etag = res.headers.get("etag") || res.headers.get("last-modified") || String(res.headers.get("content-length") || "");
+  if (!lastTag) {
+    lastTag = etag;
+    deployBtn.textContent = "Render: prêt";
+    deployBtn.className = "gf-live-pill ok";
+    return;
+  }
+  if (etag && etag !== lastTag) {
+    deployBtn.textContent = "Render: MAJ dispo";
+    deployBtn.className = "gf-live-pill warn";
+  } else {
+    deployBtn.textContent = "Render: prêt";
+    deployBtn.className = "gf-live-pill ok";
+  }
+} catch {
+  deployBtn.textContent = "Render: redéploiement?";
+  deployBtn.className = "gf-live-pill warn";
+}
+}
+
+deployBtn.onclick = () => {
+if (deployBtn.textContent.indexOf("MAJ") !== -1) window.location.reload();
+else checkDeploy();
+};
+
+setInterval(sampleStats, 1500);
+checkDeploy();
+setInterval(checkDeploy, 30000);
+})();
+</script>
+<!-- /GF_TOPBAR_LIVE_STATS -->
 </body>
 </html>
+
 
 
 
