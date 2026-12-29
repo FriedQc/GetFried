@@ -2766,10 +2766,17 @@ setInterval(checkDeploy, 30000);
   new MutationObserver(cleanup).observe(document.documentElement, { childList: true, subtree: true });
 })();</script>
 <!-- /GF_ONLINE_CLEAN -->
-<style id="gf-hide-top-banner">#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child{position:relative!important;width:100%!important;height:68px!important;min-height:68px!important;max-height:68px!important;overflow:hidden!important;padding:0!important;margin:0!important;border-radius:8px!important;background-color:#09090d!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;filter:none!important;opacity:1!important;visibility:visible!important}#channels-bar [class*="banner" i]::before,#channels-bar [class*="banner" i]::after,#channels-bar > div:first-child::before,#channels-bar > div:first-child::after{display:none!important;content:none!important}#channels-bar [class*="banner" i] > :not(img),#channels-bar > div:first-child > :not(img){opacity:0!important;pointer-events:none!important}#channels-bar img{position:relative!important;z-index:2!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:8px!important;filter:none!important;opacity:1!important;visibility:visible!important}</style>
-<script id="gf-slot-fix">(()=>{const sync=()=>{const cardImg=document.querySelector(.main-area [class*=\"card\" i] img,.main-area [class*=\"lobby\" i] img,.main-area [class*=\"stage\" i] img,main img);const topBox=document.querySelector(#channels-bar [class*=\"banner\" i],#channels-bar [class*=\"header\" i],#channels-bar > div:first-child);if(!cardImg||!topBox)return;const src=cardImg.currentSrc||cardImg.src;if(!src)return;topBox.style.setProperty(ackground-image,url(\"C:\Users\fried\Downloads\Capture d’écran_29-12-2026_03344_get-fried.onrender.com.jpeg\"),important);const topImg=topBox.querySelector(img);if(topImg&&topImg.src!==src)topImg.src=src;};sync();setInterval(sync,600);new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});})();</script>
+<style id="gf-top-banner-clean">
+#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child{position:relative!important;width:100%!important;height:68px!important;overflow:hidden!important;padding:4px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important}
+#channels-bar [class*="banner" i] > *, #channels-bar > div:first-child > *{display:none!important}
+#channels-bar img.gf-clean-banner{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:8px!important}
+</style>
+<script id="gf-top-banner-clean-js">
+(()=>{const src="./=20261229031023";const apply=()=>{const box=document.querySelector('#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child');if(!box)return;let img=box.querySelector('img.gf-clean-banner');if(!img){img=document.createElement('img');img.className='gf-clean-banner';img.alt='Get Fried';box.appendChild(img);}if(img.getAttribute('src')!==src)img.setAttribute('src',src);};apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});})();
+</script>
 </body>
 </html>
+
 
 
 
