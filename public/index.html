@@ -2604,8 +2604,82 @@ setInterval(syncRoute, 600);
 })();
 </script>
 <!-- /GF_MOBILE_STREAM_MENU_HIDE -->
+<!-- GF_MOBILE_CHANNELS_FIX -->
+<style>
+  @media (max-width: 768px) and (orientation: portrait) {
+    .gf-force-channels-open {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  const isPortraitMobile = () => window.matchMedia && window.matchMedia("(max-width: 768px) and (orientation: portrait)").matches;
+
+  function findChannelsPanel(){
+    const candidates = [...document.querySelectorAll("aside,nav,section,div")];
+    return candidates.find(el => {
+      const txt = (el.innerText || "");
+      const hasRooms = /Lounge/i.test(txt) && /Gaming/i.test(txt) && /Studio/i.test(txt);
+      const isWholePage = el === document.body || el.id === "root" || el.id === "app";
+      return hasRooms && !isWholePage && el.offsetHeight > 80 && el.offsetHeight < window.innerHeight * 1.2;
+    });
+  }
+
+  function clearStuckBackdrops(){
+    document.querySelectorAll("[class*='backdrop'],[class*='overlay'],[class*='scrim']").forEach(el => {
+      const st = getComputedStyle(el);
+      if (st.position === "fixed" && parseFloat(st.opacity || "0") === 0) {
+        el.style.pointerEvents = "none";
+      }
+    });
+  }
+
+  function openChannelsPanel(){
+    if (!isPortraitMobile()) return;
+    clearStuckBackdrops();
+    const panel = findChannelsPanel();
+    if (!panel) return;
+    panel.classList.add("gf-force-channels-open");
+    panel.removeAttribute("hidden");
+    panel.setAttribute("aria-hidden", "false");
+    panel.style.display = "flex";
+    panel.style.visibility = "visible";
+    panel.style.opacity = "1";
+    panel.style.transform = "translateX(0)";
+    panel.style.zIndex = "40";
+  }
+
+  document.addEventListener("click", function(e){
+    if (!isPortraitMobile()) return;
+    const target = e.target.closest("button,a,[role=tab],[role=button]");
+    if (!target) return;
+    const label = (target.innerText || target.getAttribute("aria-label") || "").trim().toLowerCase();
+
+    if (/salon|salons|channels|vocal/.test(label)) {
+      setTimeout(openChannelsPanel, 40);
+      setTimeout(openChannelsPanel, 180);
+    }
+
+    if (/stream/.test(label)) {
+      const panel = findChannelsPanel();
+      if (panel) {
+        panel.classList.remove("gf-force-channels-open");
+        panel.style.transform = "";
+        panel.style.zIndex = "";
+      }
+    }
+  }, true);
+})();
+</script>
+<!-- /GF_MOBILE_CHANNELS_FIX -->
 </body>
 </html>
+
 
 
 
