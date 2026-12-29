@@ -383,9 +383,10 @@
 </script>
 <!-- /GF_PWA -->
 <!-- GF_FAVICON -->
+<link rel="icon" type="image/png" href="/logo.png?v=1798500007">
+<link rel="shortcut icon" type="image/png" href="/logo.png?v=1798500007">
 <link rel="apple-touch-icon" href="/logo.png?v=1798500007">
 <!-- /GF_FAVICON -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2312131c%27/%3E%3Ctext x=%2750%25%27 y=%2756%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2730%27 fill=%27%23ffffff%27%3EGF%3C/text%3E%3Ccircle cx=%2752%27 cy=%2718%27 r=%276%27 fill=%27%23ff8a2b%27/%3E%3C/svg%3E">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -486,7 +487,7 @@
 
     <main class="stage" id="stage-voice">
       <div class="empty-state" id="empty-state">
-        <img src="logofried.jpeg?v=20261229024437" alt="Get Fried" />
+        <img src="logo.png" alt="Get Fried" />
         <h2 id="target-room">Gaming</h2>
         <button class="btn-primary" id="join-btn">Rejoindre le salon</button>
       </div>
@@ -2391,6 +2392,63 @@ setInterval(refreshRoster, 5000);
 
 
 <!-- GF_PC_MAKEOVER_NO_GRID -->
+<style id="gf-pc-makeover-style">
+@media (min-width: 901px) {
+.stage, #stage-voice {
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(255, 90, 31, 0.13), transparent 72%),
+    linear-gradient(180deg, #09090f 0%, #050508 100%) !important;
+}
+.empty-state {
+  width: min(460px, 92%);
+  max-width: 460px;
+  padding: 34px 30px;
+  border-radius: 18px;
+  background: rgba(16, 15, 25, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.68) !important;
+}
+.gf-stage-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  margin: 10px 0 16px; font-size: 0.74rem; color: #cbd5e1;
+}
+.gf-stage-pill {
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gf-stage-pill.ok {
+  color: #86efac; border-color: rgba(35, 165, 90, 0.4); background: rgba(35, 165, 90, 0.14);
+}
+.gf-stage-actions {
+  display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.gf-pc-chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 0.74rem;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3f4f6; cursor: pointer; margin-left: 6px;
+}
+.gf-pc-chip:hover { border-color: var(--accent-3); }
+.gf-ch-count {
+  font-size: 0.68rem; padding: 1px 7px; border-radius: 999px;
+  background: rgba(35, 165, 90, 0.16); color: #86efac;
+  border: 1px solid rgba(35, 165, 90, 0.35); margin-left: auto;
+}
+body.in-call .hover-dock {
+  background: rgba(16, 15, 25, 0.92);
+  border-color: rgba(255, 90, 31, 0.32);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+}
+body.in-call .dock-round.active {
+  background: var(--accent-3);
+  color: #111318;
+  border-color: var(--accent-3);
+}
+.tile {
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
+}
+</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2451,6 +2509,37 @@ document.querySelectorAll("#channels-container .channel-item").forEach(item => {
 </script>
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
 <!-- GF_SOBRE_POLISH -->
+<style id="gf-sobre-polish-style">
+@media (min-width: 901px) {
+.channels-bar {
+  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.chat-bar {
+  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.channel-item {
+  color: #e5e7eb !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.channel-item.active {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+.msg {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f3f4f6 !important;
+}
+.gf-ch-ico {
+  width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+}
+</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2477,6 +2566,18 @@ new MutationObserver(syncIcons).observe(document.getElementById("channels-contai
 </script>
 <!-- /GF_SOBRE_POLISH -->
 <!-- GF_TOPBAR_LIVE_STATS -->
+<style id="gf-topbar-live-style">
+@media (min-width: 901px) {
+.gf-live-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+.gf-live-pill {
+  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e7eb; cursor: pointer; white-space: nowrap;
+}
+.gf-live-pill.ok { border-color: rgba(45, 212, 191, 0.45); color: #99f6e4; }
+.gf-live-pill.warn { border-color: rgba(255, 165, 0, 0.55); color: #fde68a; }
+}
+</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2580,58 +2681,8 @@ setInterval(checkDeploy, 30000);
 })();
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
-<!-- GF_ONLINE_CLEAN -->
-<script>(function(){
-  const cleanup = () => {
-    document.querySelectorAll("#gf-online-banner").forEach(el => el.remove());
-    const channelCol = document.querySelector('[class*="channels" i], aside:nth-of-type(2)');
-    if (channelCol) {
-      const imgs = Array.from(channelCol.querySelectorAll("img"));
-      if (imgs.length > 1) {
-        imgs.slice(1).forEach(img => {
-          const wrap = img.closest("div,a,section,button") || img;
-          wrap.setAttribute("data-gf-duplicate-banner", "1");
-        });
-      }
-    }
-    document.querySelectorAll("div,span,p,h2,h3,header").forEach(el => {
-      if (el.closest('[data-gf-locked="true"]')) return;
-      const t = (el.textContent || "").trim();
-      if (/^texte$/i.test(t) && el.children.length === 0 && el.offsetHeight > 0 && el.offsetHeight <= 44) {
-        el.setAttribute("data-gf-texte-header", "1");
-      }
-    });
-  };
-  cleanup();
-  new MutationObserver(cleanup).observe(document.documentElement, { childList: true, subtree: true });
-})();</script>
-<!-- /GF_ONLINE_CLEAN -->
-<style id="gf-top-banner-clean">#channels-bar [class*="banner" i],#channels-bar [class*="header" i],#channels-bar > div:first-child{position:relative!important;width:100%!important;height:68px!important;overflow:hidden!important;padding:4px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important}#channels-bar [class*="banner" i] > *,#channels-bar > div:first-child > *{display:none!important}#channels-bar img.gf-clean-banner{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:8px!important}</style>
-<script id="gf-top-banner-clean-js">(()=>{const src="logofried.jpeg?v=20261229031230";const apply=()=>{const box=document.querySelector(#channels-bar [class*=\"banner\" i],#channels-bar [class*=\"header\" i],#channels-bar > div:first-child);if(!box)return;let img=box.querySelector(img.gf-clean-banner);if(!img){img=document.createElement(img);img.className=gf-clean-banner;img.alt=Get Fried;box.appendChild(img);}if(img.getAttribute(src)!==src)img.setAttribute(src,src);};apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
