@@ -2563,8 +2563,25 @@ setInterval(refreshRoster, 5000);
 })();
 </script>
 <!-- /GF_SHARE_POPOVER -->
+<!-- GF_MOBILE_DRAWER_FIX -->
+<script>
+(function(){
+if (window.matchMedia && !window.matchMedia("(max-width: 900px)").matches) return;
+document.addEventListener("click", function(e){
+const btn = e.target.closest("button,a,[role=button]");
+if (!btn) return;
+const t = (btn.textContent || "").toLowerCase();
+const servers = document.querySelector("#servers-drawer,.servers-drawer,.server-sidebar,[data-drawer='servers']");
+const channels = document.querySelector("#channels-drawer,.channels-drawer,.channel-sidebar,[data-drawer='channels']");
+if (/salon|vocal|channel/.test(t) && servers) servers.classList.remove("open","active","show");
+if (/serveur|server/.test(t) && channels) channels.classList.remove("open","active","show");
+}, true);
+})();
+</script>
+<!-- /GF_MOBILE_DRAWER_FIX -->
 </body>
 </html>
+
 
 
 
