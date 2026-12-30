@@ -2681,10 +2681,17 @@ setInterval(checkDeploy, 30000);
 })();
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
-<style id="gf-fill-banner">#server-banner{padding:0!important;margin:0!important;overflow:hidden!important}#server-banner .brand-row{width:100%!important;height:100%!important;padding:0!important;margin:0!important;gap:0!important}#server-banner .brand-logo{width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:0!important;filter:none!important;opacity:1!important;display:block!important}</style>
-<style id="gf-art-sync">#server-banner{height:60px!important;max-height:60px!important;padding:0!important;margin:0!important;overflow:hidden!important;border:none!important;border-bottom:none!important;box-shadow:none!important;background:transparent!important}#server-banner .brand-row{height:60px!important;max-height:60px!important;padding:0!important;margin:0!important;gap:0!important;border:none!important;background:transparent!important}#server-banner .brand-logo{width:100%!important;height:60px!important;max-height:60px!important;object-fit:cover!important;object-position:center!important;border:none!important;border-radius:0!important;filter:none!important;opacity:1!important}#channels-bar,#chat-bar,.chat-panel,[class*="chat-drawer" i],[id*="chat-drawer" i]{background-color:#07070a!important;border-color:rgba(255,106,0,0.14)!important;box-shadow:inset 0 0 42px rgba(255,106,0,0.08)!important}</style>
+<style id="gf-art-sync">
+:root{--gf-bg-void:#050508;--gf-bg-panel:#0c0c12;--gf-bg-elevated:#13131c;--gf-border-subtle:rgba(168,85,247,0.18);--gf-accent-orange:#ff6a00;--gf-accent-purple:#a855f7;--gf-accent-teal:#14b8a6}
+html,body,#app,.app,.main-layout,.workspace,#servers-bar,#channels-bar,#chat-bar,.chat-panel,[class*="chat-drawer" i],[id*="chat-drawer" i],[class*="top-bar" i],[class*="header" i]{background-color:var(--gf-bg-void)!important;background-image:radial-gradient(circle at 50% 35%,rgba(168,85,247,0.06),transparent 62%)!important;box-shadow:none!important;border-color:var(--gf-border-subtle)!important}
+#server-banner,#server-banner .brand-row{height:60px!important;max-height:60px!important;padding:0!important;margin:0!important;gap:0!important;border:none!important;box-shadow:none!important;background:var(--gf-bg-void)!important;overflow:hidden!important}
+#server-banner .brand-logo{width:100%!important;height:60px!important;max-height:60px!important;object-fit:cover!important;object-position:center!important;border:none!important;border-radius:0!important;filter:none!important;opacity:1!important}
+.channel-item.active,[aria-selected="true"]{border-left:2px solid var(--gf-accent-orange)!important;background-color:var(--gf-bg-elevated)!important}
+a:hover,button:hover{outline-color:rgba(20,184,166,0.28)!important}
+</style>
 </body>
 </html>
+
 
 
 
