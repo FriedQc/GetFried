@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-mode="online">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -387,6 +387,7 @@
 <link rel="shortcut icon" type="image/png" href="/logo.png?v=1798500007">
 <link rel="apple-touch-icon" href="/logo.png?v=1798500007">
 <!-- /GF_FAVICON -->
+  <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2392,63 +2393,6 @@ setInterval(refreshRoster, 5000);
 
 
 <!-- GF_PC_MAKEOVER_NO_GRID -->
-<style id="gf-pc-makeover-style">
-@media (min-width: 901px) {
-.stage, #stage-voice {
-  background:
-    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(255, 90, 31, 0.13), transparent 72%),
-    linear-gradient(180deg, #09090f 0%, #050508 100%) !important;
-}
-.empty-state {
-  width: min(460px, 92%);
-  max-width: 460px;
-  padding: 34px 30px;
-  border-radius: 18px;
-  background: rgba(16, 15, 25, 0.94) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.68) !important;
-}
-.gf-stage-meta {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-  margin: 10px 0 16px; font-size: 0.74rem; color: #cbd5e1;
-}
-.gf-stage-pill {
-  padding: 3px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.gf-stage-pill.ok {
-  color: #86efac; border-color: rgba(35, 165, 90, 0.4); background: rgba(35, 165, 90, 0.14);
-}
-.gf-stage-actions {
-  display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;
-}
-.gf-pc-chip {
-  padding: 4px 10px; border-radius: 999px; font-size: 0.74rem;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f3f4f6; cursor: pointer; margin-left: 6px;
-}
-.gf-pc-chip:hover { border-color: var(--accent-3); }
-.gf-ch-count {
-  font-size: 0.68rem; padding: 1px 7px; border-radius: 999px;
-  background: rgba(35, 165, 90, 0.16); color: #86efac;
-  border: 1px solid rgba(35, 165, 90, 0.35); margin-left: auto;
-}
-body.in-call .hover-dock {
-  background: rgba(16, 15, 25, 0.92);
-  border-color: rgba(255, 90, 31, 0.32);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
-}
-body.in-call .dock-round.active {
-  background: var(--accent-3);
-  color: #111318;
-  border-color: var(--accent-3);
-}
-.tile {
-  border-color: rgba(255, 255, 255, 0.11);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
-}
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2509,37 +2453,6 @@ document.querySelectorAll("#channels-container .channel-item").forEach(item => {
 </script>
 <!-- /GF_PC_MAKEOVER_NO_GRID -->
 <!-- GF_SOBRE_POLISH -->
-<style id="gf-sobre-polish-style">
-@media (min-width: 901px) {
-.channels-bar {
-  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-.chat-bar {
-  background: linear-gradient(180deg, #14151b 0%, #0d0e12 100%) !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-.channel-item {
-  color: #e5e7eb !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-}
-.channel-item.active {
-  background: rgba(255, 255, 255, 0.10) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-}
-.msg {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #f3f4f6 !important;
-}
-.gf-ch-ico {
-  width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2566,18 +2479,6 @@ new MutationObserver(syncIcons).observe(document.getElementById("channels-contai
 </script>
 <!-- /GF_SOBRE_POLISH -->
 <!-- GF_TOPBAR_LIVE_STATS -->
-<style id="gf-topbar-live-style">
-@media (min-width: 901px) {
-.gf-live-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
-.gf-live-pill {
-  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e5e7eb; cursor: pointer; white-space: nowrap;
-}
-.gf-live-pill.ok { border-color: rgba(45, 212, 191, 0.45); color: #99f6e4; }
-.gf-live-pill.warn { border-color: rgba(255, 165, 0, 0.55); color: #fde68a; }
-}
-</style>
 <script>
 (function(){
 if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) return;
@@ -2681,19 +2582,9 @@ setInterval(checkDeploy, 30000);
 })();
 </script>
 <!-- /GF_TOPBAR_LIVE_STATS -->
-<style id="gf-art-sync">
-:root{--gf-bg-void:#050508;--gf-bg-panel:#09090f;--gf-bg-elevated:#11111a;--gf-border-subtle:rgba(168,85,247,0.16);--gf-accent-orange:#ff6a00;--gf-accent-purple:#a855f7}
-html,body,#app,.app,.main-layout,.workspace,#servers-bar,#channels-bar,#chat-bar,.chat-panel,[class*="chat-drawer" i]{background-color:var(--gf-bg-void)!important;background-image:none!important;box-shadow:none!important}
-#channels-bar,[class*="chat-drawer" i]{border-color:var(--gf-border-subtle)!important}
-#channels-bar [class*="category" i],#channels-bar [class*="section-title" i],#channels-bar h2,#channels-bar h3{background:transparent!important;border:none!important;box-shadow:none!important}
-[class*="top-bar" i],[class*="header" i]{background-color:var(--gf-bg-panel)!important;background-image:none!important;box-shadow:none!important;border-bottom:1px solid rgba(255,255,255,0.06)!important}
-[class*="top-bar" i] *,[class*="header" i] *{background-image:none!important}
-#server-banner,#server-banner .brand-row{height:60px!important;max-height:60px!important;padding:0!important;margin:0!important;gap:0!important;border:none!important;box-shadow:none!important;background:var(--gf-bg-void)!important;overflow:hidden!important}
-#server-banner .brand-logo{width:100%!important;height:60px!important;max-height:60px!important;object-fit:cover!important;object-position:center!important;border:none!important;border-radius:0!important;filter:none!important;opacity:1!important}
-.channel-item.active,[aria-selected="true"]{border-left:2px solid var(--gf-accent-orange)!important;background-color:var(--gf-bg-elevated)!important}
-</style>
 </body>
 </html>
+
 
 
 
