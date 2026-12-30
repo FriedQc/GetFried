@@ -1,8 +1,73 @@
-﻿<!doctype html>
-<html lang="fr">
+﻿<!DOCTYPE html>
+<html lang="fr" data-mode="online">
 <head>
-  <meta charset="utf-8">
-  <title>Reset</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Fried</title>
+  <link rel="icon" type="image/png" href="./favicon-gf.png">
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body></body>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-banner">
+        <img id="brandBanner" src="./banner-online.jpeg" alt="Get Fried">
+      </div>
+      <div class="room-info">
+        <span class="status-dot"></span>
+        <span id="roomTitle">#general-voice</span>
+      </div>
+      <div class="telemetry">
+        <span class="badge-res">1080p60 · 6 000 kbps</span>
+        <span id="bitrateReadout" class="badge-net">TX: 0.0 Mbps · RX: 0.0 Mbps</span>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="channel-group">
+          <h2>Vocal &amp; Stream</h2>
+          <button class="channel active" data-room="general-voice">General Voice</button>
+          <button class="channel" data-room="stream-stage">Stream Stage</button>
+          <button class="channel" data-room="lounge">Lounge</button>
+        </section>
+        <section class="channel-group">
+          <h2>Texte</h2>
+          <button class="channel" data-channel="general"># general</button>
+          <button class="channel" data-channel="stream-chat"># stream-chat</button>
+        </section>
+        <div class="user-card">
+          <div class="user-meta">
+            <strong id="userName">Fried52qc</strong>
+            <span id="connStatus">Prêt</span>
+          </div>
+          <button id="btnSettings" class="icon-btn" title="Paramètres">&#9881;</button>
+        </div>
+      </aside>
+      <main class="stage">
+        <div class="video-grid">
+          <div class="screen-stage">
+            <video id="screenVideo" autoplay playsinline></video>
+            <div id="screenPlaceholder" class="stage-empty">Aucun partage d'écran en cours</div>
+          </div>
+          <div id="participantsRow" class="participants-row"></div>
+        </div>
+        <div class="controls-bar">
+          <button id="btnConnect" class="ctrl-btn primary">Rejoindre</button>
+          <button id="btnMic" class="ctrl-btn" disabled>Micro</button>
+          <button id="btnShare" class="ctrl-btn accent-teal" disabled>Partager 1080p</button>
+          <button id="btnLeave" class="ctrl-btn danger" disabled>Quitter</button>
+        </div>
+        <section class="chat-panel">
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Écrire un message..." autocomplete="off">
+            <button type="submit">Envoyer</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
 </html>
