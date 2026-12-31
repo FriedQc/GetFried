@@ -51,14 +51,16 @@ const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((e
       room.on(RoomEvent.ParticipantConnected, syncPeers).on(RoomEvent.ParticipantDisconnected, (p) => { removePeerMedia(p.identity); syncPeers(); })
         .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
           if (track.kind === Track.Kind.Audio || track.kind === Track.Kind.Video) {
-            const el = track.attach() as HTMLMediaElement; el.autoplay = true; el.setAttribute("playsinline", ""); el.setAttribute('data-lk', '1'); el.dataset.peer = participant.identity; document.body.appendChild(el); void el.play?.().catch(() => {});
+            const el = track.attach() as HTMLMediaElement; el.autoplay = true; el.setAttribute("playsinline", ""); el.setAttribute("data-lk", "1"); el.dataset.peer = participant.identity; document.body.appendChild(el); void el.play?.().catch(() => {});
+            el.setAttribute('data-lk', participant.identity);
             document.body.appendChild(el);
           }
           syncPeers();
         })
         .on(RoomEvent.TrackUnsubscribed, (track, _pub, p) => { if (p?.identity) removePeerMedia(p.identity); track.detach().forEach((el) => { const m = el as HTMLMediaElement; try { m.pause?.(); } catch {} el.remove(); }); syncPeers(); })
         .on(RoomEvent.ActiveSpeakersChanged, (speakers) => { const me = (username || "Fried").trim(); const active = speakers.some((sp) => sp.identity === me || sp.isLocal); setSpeaking(active && !micMuted); });
-      await room.connect(data.url, data.token); await room.localParticipant.setMicrophoneEnabled(!micMuted).catch(() => {});
+      await room.connect(data.url, data.token); await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
+      await room.localParticipant.setMicrophoneEnabled(!micMuted);
       syncPeers();
       setConnected(true);
     } catch (e) { console.error(e); }
@@ -451,7 +453,19 @@ const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((e
       <audio ref={micTestAudioRef} autoPlay playsInline style={{ display: 'none' }} />
       {/* Barre des salons à gauche */}
       <aside className={`channels-bar ${sidebarOpen ? '' : 'closed'}`} onClick={(e) => e.stopPropagation()}>
-        <div className="server-banner" style={{ display: 'none' }} /><span>{id}</span></div>))}</div>
+        <div className="server-banner" style={{ padding: 0, overflow: 'hidden' }}>
+          <img
+            src="/logo2.jpeg"
+            alt="Get Fried"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              display: 'block',
+            }}
+          />
+        {currentRoom === "Gaming" && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}</div>
 
         <div className="channels-list">
           <div className="cat-header">
