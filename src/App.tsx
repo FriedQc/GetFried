@@ -492,7 +492,7 @@ export default function App() {
               </button>
               {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
             </div>
-          ))}{currentRoom === room && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}
+          ))}{currentRoom === "Gaming" && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}
         </div>
 
         {/* Panneau vocal actif */}
