@@ -78,6 +78,10 @@ export default function App() {
   const [selectedCam, setSelectedCam] = useState<string>(
     () => localStorage.getItem('gf_cam_id') || ''
   );
+  // Entrée audio dédiée à la caméra (ex. OBS / CABLE Output)
+  const [selectedCamAudio, setSelectedCamAudio] = useState<string>(
+    () => localStorage.getItem('gf_cam_audio_id') || ''
+  );
 
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -86,6 +90,7 @@ export default function App() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
+  const camAudioStreamRef = useRef<MediaStream | null>(null);
   const micTestStreamRef = useRef<MediaStream | null>(null);
   const micTestAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -130,6 +135,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('gf_cam_id', selectedCam);
   }, [selectedCam]);
+
+  useEffect(() => {
+    localStorage.setItem('gf_cam_audio_id', selectedCamAudio);
+  }, [selectedCamAudio]);
 
   // Démarrer / arrêter le vrai flux vidéo de la caméra
   useEffect(() => {
@@ -186,7 +195,51 @@ export default function App() {
     };
   }, [connected, camOn, selectedCam, camRes]);
 
-    // Test micro (loopback) brut + vu-mètre en temps réel (ReaPlugs / Equalizer APO)
+  // Entrée audio dédiée à la caméra (désactivée automatiquement en partage d'écran)
+  useEffect(() => {
+    let cancelled = false;
+
+    const stopCamAudio = () => {
+      if (camAudioStreamRef.current) {
+        camAudioStreamRef.current.getTracks().forEach((t) => t.stop());
+        camAudioStreamRef.current = null;
+      }
+    };
+
+    const startCamAudio = async () => {
+      stopCamAudio();
+      // Active uniquement si connecté, caméra allumée, partage d'écran ÉTEINT et périphérique choisi
+      if (!connected || !camOn || screenOn || !selectedCamAudio) return;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: selectedCamAudio },
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+          video: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        camAudioStreamRef.current = stream;
+      } catch (err) {
+        console.error('Erreur audio caméra (OBS) :', err);
+      }
+    };
+
+    startCamAudio();
+
+    return () => {
+      cancelled = true;
+      stopCamAudio();
+    };
+  }, [connected, camOn, screenOn, selectedCamAudio]);
+
+  // Test micro (loopback) brut + vu-mètre en temps réel (ReaPlugs / Equalizer APO)
   useEffect(() => {
     let cancelled = false;
 
@@ -228,7 +281,6 @@ export default function App() {
         }
         micTestStreamRef.current = stream;
 
-        // Vu-mètre + sortie directe vers Main L/R via Web Audio API
         const ctx = new AudioContext() as AudioContext & {
           setSinkId?: (id: string) => Promise<void>;
         };
@@ -270,6 +322,7 @@ export default function App() {
       stopMicTest();
     };
   }, [micTestOn, selectedMic, selectedSpeaker]);
+
   const refreshDevices = async () => {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -294,12 +347,12 @@ export default function App() {
       setOpenPopover(null);
       return;
     }
-    if (type === 'cam' && cams.every((d) => !d.label)) {
+    if (type === 'cam' && (cams.every((d) => !d.label) || mics.every((d) => !d.label))) {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: true });
+        const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         s.getTracks().forEach((t) => t.stop());
       } catch {
-        // Permission refusée ou aucune caméra
+        // Permission refusée ou périphérique absent
       }
     }
     if ((type === 'mic' || type === 'speaker') && (mics.every((d) => !d.label) || speakers.every((d) => !d.label))) {
@@ -346,7 +399,7 @@ export default function App() {
     <div className="app-shell" onClick={() => setOpenPopover(null)}>
       <audio ref={micTestAudioRef} autoPlay playsInline style={{ display: 'none' }} />
       {/* Barre des salons à gauche */}
-      <aside className={`channels-bar ${sidebarOpen ? "" : "closed"}`} onClick={(e) => e.stopPropagation()}>
+      <aside className={`channels-bar ${sidebarOpen ? '' : 'closed'}`} onClick={(e) => e.stopPropagation()}>
         <div className="server-banner" style={{ padding: 0, overflow: 'hidden' }}>
           <img
             src="/logo2.jpeg"
@@ -489,6 +542,7 @@ export default function App() {
           </div>
         </div>
       </aside>
+
       {/* Zone centrale */}
       <div className="main-area">
         <header className="topbar">
@@ -591,6 +645,7 @@ export default function App() {
                 <div className="tile-nametag">
                   {username || 'Fried'}
                   {camOn ? ' · Cam' : ''}
+                  {camOn && !screenOn && selectedCamAudio ? ' + Audio' : ''}
                   {screenOn ? ' · Écran' : ''}
                 </div>
               </div>
@@ -638,7 +693,7 @@ export default function App() {
                   <button
                     type="button"
                     className={`dock-btn ${camOn ? 'active' : ''}`}
-                    title="Caméra"
+                    title="Caméra (OBS + audio dédié)"
                     onClick={() => setCamOn((c) => !c)}
                   >
                     {camOn ? <Video size={18} /> : <VideoOff size={18} />}
@@ -646,7 +701,7 @@ export default function App() {
                   <button
                     type="button"
                     className="dock-arrow"
-                    title="Choisir la caméra"
+                    title="Choisir la caméra et son audio"
                     onClick={() => togglePopover('cam')}
                   >
                     <ChevronDown size={14} />
@@ -693,46 +748,44 @@ export default function App() {
       </div>
 
       {/* Chat du salon à droite */}
-      {true && (
-        <aside className={`chat-bar ${chatOpen ? "" : "closed"}`}>
-          <div className="chat-header">
-            <span>Chat du salon</span>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setChatOpen(false)}
-              title="Fermer le chat"
-            >
-              <X size={16} />
-            </button>
-          </div>
+      <aside className={`chat-bar ${chatOpen ? '' : 'closed'}`}>
+        <div className="chat-header">
+          <span>Chat du salon</span>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setChatOpen(false)}
+            title="Fermer le chat"
+          >
+            <X size={16} />
+          </button>
+        </div>
 
-          <div className="chat-messages">
-            {messages.map((m, i) => (
-              <div key={i} className="msg">
-                <div className="msg-author">{m.author}</div>
-                <div>{m.text}</div>
-              </div>
-            ))}
-          </div>
+        <div className="chat-messages">
+          {messages.map((m, i) => (
+            <div key={i} className="msg">
+              <div className="msg-author">{m.author}</div>
+              <div>{m.text}</div>
+            </div>
+          ))}
+        </div>
 
-          <form className="chat-form" onSubmit={handleSend}>
-            <input
-              type="text"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Écrire un message..."
-            />
-            <button
-              type="submit"
-              className="btn-primary"
-              style={{ padding: '8px 12px' }}
-            >
-              Envoyer
-            </button>
-          </form>
-        </aside>
-      )}
+        <form className="chat-form" onSubmit={handleSend}>
+          <input
+            type="text"
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            placeholder="Écrire un message..."
+          />
+          <button
+            type="submit"
+            className="btn-primary"
+            style={{ padding: '8px 12px' }}
+          >
+            Envoyer
+          </button>
+        </form>
+      </aside>
 
       {/* Menus déroulants rapides */}
       {openPopover === 'mic' && (
@@ -824,9 +877,9 @@ export default function App() {
           style={{ left: '50%', transform: 'translateX(-50%)', bottom: 86 }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="popover-title">Caméra</div>
+          <div className="popover-title">Caméra (OBS)</div>
           <div className="field">
-            <label>Périphérique</label>
+            <label>Périphérique vidéo</label>
             <select
               value={selectedCam}
               onChange={(e) => setSelectedCam(e.target.value)}
@@ -838,6 +891,26 @@ export default function App() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="field">
+            <label>Audio dédié de la caméra (Stream)</label>
+            <select
+              value={selectedCamAudio}
+              disabled={screenOn}
+              onChange={(e) => setSelectedCamAudio(e.target.value)}
+            >
+              <option value="">Aucun audio</option>
+              {mics.map((d, i) => (
+                <option key={d.deviceId || i} value={d.deviceId}>
+                  {d.label || `Entrée audio ${i + 1}`}
+                </option>
+              ))}
+            </select>
+            {screenOn && (
+              <span style={{ fontSize: '0.72rem', color: '#f59e0b' }}>
+                Désactivé pendant le partage d'écran (audio du bureau utilisé).
+              </span>
+            )}
           </div>
           <div className="field">
             <label>Qualité</label>
@@ -977,13 +1050,3 @@ export default function App() {
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
