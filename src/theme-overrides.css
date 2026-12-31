@@ -1,0 +1,62 @@
+﻿:root,
+[data-gf-theme="default"] {
+  --gf-accent: #2dd4bf;
+  --gf-accent-soft: rgba(45, 212, 191, 0.16);
+  --gf-glow: rgba(168, 85, 247, 0.12);
+  --gf-dock-border: rgba(255, 255, 255, 0.12);
+}
+
+[data-gf-theme="amber"] {
+  --gf-accent: #f97316;
+  --gf-accent-soft: rgba(249, 115, 22, 0.18);
+  --gf-glow: rgba(249, 115, 22, 0.14);
+  --gf-dock-border: rgba(251, 146, 60, 0.28);
+}
+
+[data-gf-theme="violet"] {
+  --gf-accent: #a855f7;
+  --gf-accent-soft: rgba(168, 85, 247, 0.2);
+  --gf-glow: rgba(168, 85, 247, 0.22);
+  --gf-dock-border: rgba(192, 132, 252, 0.28);
+}
+
+[data-gf-theme="studio"] {
+  --gf-accent: #f59e0b;
+  --gf-accent-soft: rgba(245, 158, 11, 0.16);
+  --gf-glow: rgba(45, 212, 191, 0.12);
+  --gf-dock-border: rgba(245, 158, 11, 0.24);
+}
+
+.status-pill.connected {
+  border-color: var(--gf-accent);
+  box-shadow: 0 0 0 1px var(--gf-accent-soft);
+}
+
+.voice-dock {
+  border-color: var(--gf-dock-border);
+  box-shadow: 0 10px 30px var(--gf-glow);
+}
+
+.video-tile {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px var(--gf-glow);
+}
+
+.dock-btn.active {
+  border-color: var(--gf-accent);
+  background: var(--gf-accent-soft);
+}
+
+.gf-cam-audio-dot {
+  position: relative;
+}
+
+.gf-cam-audio-dot::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--gf-accent);
+}
