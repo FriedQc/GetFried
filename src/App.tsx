@@ -42,6 +42,17 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [roomSeconds, setRoomSeconds] = useState(0);
+  useEffect(() => {
+    if (localStorage.getItem("gf_profile_reset_v2") !== "1") {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.startsWith("gf_")) localStorage.removeItem(k);
+      });
+      localStorage.setItem("gf_profile_reset_v2", "1");
+      setConnected(false);
+      setSpeaking(false);
+      setUsername("");
+    }
+  }, []);
   const [focusMode, setFocusMode] = useState(() => localStorage.getItem("gf_focus") === "1");
   const [pinnedTile, setPinnedTile] = useState(false);
   const [streamMuted, setStreamMuted] = useState(false);
