@@ -467,6 +467,7 @@ export default function App() {
               display: 'block',
             }}
           />
+        {currentRoom === "Gaming" && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}</div>
 
         <div className="channels-list">
           <div className="cat-header">
