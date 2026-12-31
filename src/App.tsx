@@ -41,6 +41,12 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [roomSeconds, setRoomSeconds] = useState(0);
+  const [focusMode, setFocusMode] = useState(() => localStorage.getItem("gf_focus") === "1");
+  const [pinnedTile, setPinnedTile] = useState(false);
+  const [streamMuted, setStreamMuted] = useState(false);
+  const [pingMs, setPingMs] = useState<number | null>(null);
+  const [estSessionMB, setEstSessionMB] = useState(0);
   const [micTestOn, setMicTestOn] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [openPopover, setOpenPopover] = useState<PopoverType>(null);
@@ -141,6 +147,9 @@ export default function App() {
     localStorage.setItem('gf_cam_audio_id', selectedCamAudio);
   }, [selectedCamAudio]);
 
+  useEffect(() => { localStorage.setItem("gf_focus", focusMode ? "1" : "0"); }, [focusMode]);
+  useEffect(() => { if (!connected) { setRoomSeconds(0); setPingMs(null); return; } const id = window.setInterval(() => { setRoomSeconds((s) => s + 1); setEstSessionMB((mb) => Number((mb + ((camOn || screenOn) ? 0.35 : 0.04)).toFixed(2))); }, 1000); const pingId = window.setInterval(async () => { const t0 = performance.now(); try { await fetch("/health", { cache: "no-store" }); setPingMs(Math.round(performance.now() - t0)); } catch { setPingMs(null); } }, 5000); return () => { window.clearInterval(id); window.clearInterval(pingId); }; }, [connected, camOn, screenOn]);
+  const formatTimer = (sec: number) => { const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; };
   // Démarrer / arrêter le vrai flux vidéo de la caméra
   useEffect(() => {
     let cancelled = false;
@@ -432,20 +441,12 @@ export default function App() {
             <span className="cat-title">Salons vocaux</span>
           </div>
           {VOICE_CHANNELS.map((room) => (
-            <button
-              key={room}
-              type="button"
-              className={`channel-item ${
-                activeView === 'voice' && currentRoom === room ? 'active' : ''
-              }`}
-              onClick={() => {
-                setCurrentRoom(room);
-                setActiveView('voice');
-              }}
-            >
-              {getChannelIcon(room)}
-              <span>{room}</span>
-            </button>
+            <div key={room}>
+              <button type="button" className={`channel-item ${activeView === "voice" && currentRoom === room ? "active" : ""}`} onClick={() => { setCurrentRoom(room); setActiveView("voice"); }}>
+                <span className="gf-channel-row"><span className="gf-channel-left">{getChannelIcon(room)}<span>{room}</span></span>{connected && currentRoom === room && <span className="gf-room-timer">{formatTimer(roomSeconds)}</span>}</span>
+              </button>
+              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
+            </div>
           ))}
         </div>
 
@@ -556,6 +557,14 @@ export default function App() {
             >
               <Menu size={18} />
             </button>
+            <div className="gf-topbar-cluster">
+              <span className="gf-topbar-room">{activeView === "voice" ? currentRoom : "général"} · {connected ? 1 : 0}</span>
+              <span className={`gf-topbar-pill ${camOn && !screenOn && selectedCamAudio ? "active" : ""}`}>{screenOn ? "ÉCRAN" : camOn ? (selectedCamAudio ? "OBS + CÂBLE" : "OBS CAM") : "AUDIO"}</span>
+              <button type="button" className={`gf-topbar-pill ${streamMuted ? "warn" : ""}`} onClick={() => setStreamMuted((v) => !v)}>{streamMuted ? "Stream coupé" : "Son stream OK"}</button>
+              <button type="button" className={`gf-topbar-pill ${focusMode ? "active" : ""}`} onClick={() => setFocusMode((v) => !v)}>Focus</button>
+              <button type="button" className={`gf-topbar-pill ${pinnedTile ? "active" : ""}`} onClick={() => setPinnedTile((v) => !v)}>{pinnedTile ? "Désépingler" : "Épingler"}</button>
+              <span className="gf-topbar-pill">{pingMs !== null ? `${pingMs} ms` : "Ping --"} · ~{estSessionMB.toFixed(1)} MB</span>
+            </div>
           </div>
 
           <div className="topbar-right">
