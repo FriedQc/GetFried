@@ -211,7 +211,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem("gf_focus", focusMode ? "1" : "0"); }, [focusMode]);
   useEffect(() => { if (!connected) { setRoomSeconds(0); setPingMs(null); return; } const id = window.setInterval(() => { setRoomSeconds((s) => s + 1); setEstSessionMB((mb) => Number((mb + ((camOn || screenOn) ? 0.35 : 0.04)).toFixed(2))); }, 1000); const pingId = window.setInterval(async () => { const t0 = performance.now(); try { await fetch("/health", { cache: "no-store" }); setPingMs(Math.round(performance.now() - t0)); } catch { setPingMs(null); } }, 5000); return (
       
-<style>{`.gf-speaking-ring{box-shadow:0 0 0 3px #23a55a,0 0 14px rgba(35,165,90,.65)!important;border-color:#23a55a!important;}`}</style>) => { window.clearInterval(id); window.clearInterval(pingId); }; }, [connected, camOn, screenOn]);
+return () => { window.clearInterval(id); window.clearInterval(pingId); }; }, [connected, camOn, screenOn]);
   const formatTimer = (sec: number) => { const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; };
   // Démarrer / arrêter le vrai flux vidéo de la caméra
   useEffect(() => {
