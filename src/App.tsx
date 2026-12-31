@@ -1,3 +1,4 @@
+import { Room, RoomEvent, Track } from 'livekit-client';
 ﻿import { useEffect, useRef, useState } from 'react';
 import { sfx } from './sounds';
 import './theme-overrides.css';
@@ -33,6 +34,37 @@ export default function App() {
   const [activeView, setActiveView] = useState<'text' | 'voice'>('voice');
   const [currentRoom, setCurrentRoom] = useState<string>('Gaming');
   const [connected, setConnected] = useState(false);
+  const [remotePeers, setRemotePeers] = useState<string[]>([]);
+  const lkRoomRef = useRef<Room | null>(null);
+  const joinLiveKit = async () => {
+    try {
+      const who = encodeURIComponent((username || 'Fried') + '-' + Math.random().toString(36).slice(2, 6));
+      const res = await fetch('/api/token?username=' + who + '&room=' + encodeURIComponent(currentRoom));
+      const data = await res.json();
+      if (!data.token || !data.url) return;
+      const room = new Room();
+      lkRoomRef.current = room;
+      const syncPeers = () => setRemotePeers(Array.from(room.remoteParticipants.values()).map((p) => p.identity));
+      room.on(RoomEvent.ParticipantConnected, syncPeers).on(RoomEvent.ParticipantDisconnected, syncPeers)
+        .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
+          if (track.kind === Track.Kind.Audio || track.kind === Track.Kind.Video) {
+            const el = track.attach();
+            el.autoplay = true;
+            el.setAttribute('data-lk', participant.identity);
+            document.body.appendChild(el);
+          }
+          syncPeers();
+        })
+        .on(RoomEvent.TrackUnsubscribed, (track) => {
+          track.detach().forEach((el) => el.remove());
+          syncPeers();
+        });
+      await room.connect(data.url, data.token);
+      await room.localParticipant.setMicrophoneEnabled(!micMuted);
+      syncPeers();
+      setConnected(true);
+    } catch (e) { console.error(e); }
+  };
   const [micMuted, setMicMuted] = useState(false);
   const [deafened, setDeafened] = useState(false);
   const [camOn, setCamOn] = useState(false);
@@ -456,7 +488,7 @@ export default function App() {
               <button type="button" className={`channel-item ${activeView === "voice" && currentRoom === room ? "active" : ""}`} onClick={() => { setCurrentRoom(room); setActiveView("voice"); }}>
                 <span className="gf-channel-row"><span className="gf-channel-left">{getChannelIcon(room)}<span>{room}</span></span>{connected && currentRoom === room && <span className="gf-room-timer">{formatTimer(roomSeconds)}</span>}</span>
               </button>
-              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
+              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}{connected && currentRoom === room && remotePeers.map((id) => (<div key={id} className="gf-voice-member"><span>{id}</span></div>))
             </div>
           ))}
         </div>
@@ -635,7 +667,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => { sfx.join(); setConnected(true); }}
+                onClick={() => { sfx.join(); void joinLiveKit(); }}
               >
                 Rejoindre le salon
               </button>
