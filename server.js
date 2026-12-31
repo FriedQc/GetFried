@@ -53,4 +53,3 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`GetFried serveur en ligne sur le port ${PORT}`);
 });
-
