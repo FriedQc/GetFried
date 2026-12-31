@@ -36,9 +36,11 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [remotePeers, setRemotePeers] = useState<string[]>([]);
   const lkRoomRef = useRef<Room | null>(null);
+  const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((el) => el.remove()); lkRoomRef.current?.disconnect(); lkRoomRef.current = null; setRemotePeers([]); };
   const joinLiveKit = async () => {
     try {
-      const who = encodeURIComponent((username || 'Fried') + '-' + Math.random().toString(36).slice(2, 6));
+      cleanupLiveKit();
+      const who = encodeURIComponent((username || 'Fried').trim());
       const res = await fetch('/api/token?username=' + who + '&room=' + encodeURIComponent(currentRoom));
       const data = await res.json();
       if (!data.token || !data.url) return;
@@ -80,7 +82,7 @@ export default function App() {
         if (k.startsWith("gf_")) localStorage.removeItem(k);
       });
       localStorage.setItem("gf_profile_reset_v2", "1");
-      setConnected(false);
+      cleanupLiveKit(); setConnected(false);
       setSpeaking(false);
       setUsername("");
     }
@@ -488,9 +490,9 @@ export default function App() {
               <button type="button" className={`channel-item ${activeView === "voice" && currentRoom === room ? "active" : ""}`} onClick={() => { setCurrentRoom(room); setActiveView("voice"); }}>
                 <span className="gf-channel-row"><span className="gf-channel-left">{getChannelIcon(room)}<span>{room}</span></span>{connected && currentRoom === room && <span className="gf-room-timer">{formatTimer(roomSeconds)}</span>}</span>
               </button>
-              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}{connected && currentRoom === room && remotePeers.map((id) => (<div key={id} className="gf-voice-member"><span>{id}</span></div>))}
+              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
             </div>
-          ))}
+          ))}{currentRoom === room && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}
         </div>
 
         {/* Panneau vocal actif */}
