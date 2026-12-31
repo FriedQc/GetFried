@@ -81,16 +81,18 @@
   background: #2dd4bf;
 }
 
+/* Coupure nette + bloc profil plus foncé en bas à gauche */
 .channels-list {
-  padding-bottom: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .user-panel {
   margin-top: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(12, 11, 18, 0.92);
-  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.55);
-  padding-top: 10px;
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(7, 6, 11, 0.98);
+  box-shadow: 0 -14px 30px rgba(0, 0, 0, 0.75);
+  padding: 12px 10px 10px;
 }
 
 .gf-channel-row {
