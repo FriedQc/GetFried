@@ -35,24 +35,40 @@ export default function App() {
   const [currentRoom, setCurrentRoom] = useState<string>('Gaming');
   const [connected, setConnected] = useState(false);
   const [remotePeers, setRemotePeers] = useState<string[]>([]);
+  const [speakingIds, setSpeakingIds] = useState<string[]>([]);
   const lkRoomRef = useRef<Room | null>(null);
-  const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((el) => el.remove()); lkRoomRef.current?.disconnect(); lkRoomRef.current = null; setRemotePeers([]); };
+  const cleanupLiveKit = () => {
+    document.querySelectorAll("[data-lk]").forEach((el) => el.remove());
+    lkRoomRef.current?.disconnect();
+    lkRoomRef.current = null;
+    setRemotePeers([]);
+    setSpeakingIds([]);
+  };
   const joinLiveKit = async () => {
     try {
       cleanupLiveKit();
-      const who = encodeURIComponent((username || 'Fried').trim());
-      const res = await fetch('/api/token?username=' + who + '&room=' + encodeURIComponent(currentRoom));
+      const baseName = (username || "Fried").trim();
+      const res = await fetch("/api/token?username=" + encodeURIComponent(baseName) + "&room=" + encodeURIComponent(currentRoom));
       const data = await res.json();
       if (!data.token || !data.url) return;
       const room = new Room();
       lkRoomRef.current = room;
-      const syncPeers = () => setRemotePeers(Array.from(room.remoteParticipants.values()).map((p) => p.identity));
-      room.on(RoomEvent.ParticipantConnected, syncPeers).on(RoomEvent.ParticipantDisconnected, syncPeers)
+      const syncPeers = () => {
+        const list = Array.from(room.remoteParticipants.values()).map((p) => p.identity);
+        setRemotePeers(list);
+      };
+      const syncSpeakers = (speakers: any[]) => {
+        setSpeakingIds((speakers || []).map((p) => p.identity));
+      };
+      room
+        .on(RoomEvent.ParticipantConnected, syncPeers)
+        .on(RoomEvent.ParticipantDisconnected, syncPeers)
+        .on(RoomEvent.ActiveSpeakersChanged, syncSpeakers)
         .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
           if (track.kind === Track.Kind.Audio || track.kind === Track.Kind.Video) {
             const el = track.attach();
             el.autoplay = true;
-            el.setAttribute('data-lk', participant.identity);
+            el.setAttribute("data-lk", participant.identity);
             document.body.appendChild(el);
           }
           syncPeers();
@@ -65,7 +81,7 @@ export default function App() {
       await room.localParticipant.setMicrophoneEnabled(!micMuted);
       syncPeers();
       setConnected(true);
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error("LiveKit join error:", e); }
   };
   const [micMuted, setMicMuted] = useState(false);
   const [deafened, setDeafened] = useState(false);
@@ -193,7 +209,9 @@ export default function App() {
   }, [selectedCamAudio]);
 
   useEffect(() => { localStorage.setItem("gf_focus", focusMode ? "1" : "0"); }, [focusMode]);
-  useEffect(() => { if (!connected) { setRoomSeconds(0); setPingMs(null); return; } const id = window.setInterval(() => { setRoomSeconds((s) => s + 1); setEstSessionMB((mb) => Number((mb + ((camOn || screenOn) ? 0.35 : 0.04)).toFixed(2))); }, 1000); const pingId = window.setInterval(async () => { const t0 = performance.now(); try { await fetch("/health", { cache: "no-store" }); setPingMs(Math.round(performance.now() - t0)); } catch { setPingMs(null); } }, 5000); return () => { window.clearInterval(id); window.clearInterval(pingId); }; }, [connected, camOn, screenOn]);
+  useEffect(() => { if (!connected) { setRoomSeconds(0); setPingMs(null); return; } const id = window.setInterval(() => { setRoomSeconds((s) => s + 1); setEstSessionMB((mb) => Number((mb + ((camOn || screenOn) ? 0.35 : 0.04)).toFixed(2))); }, 1000); const pingId = window.setInterval(async () => { const t0 = performance.now(); try { await fetch("/health", { cache: "no-store" }); setPingMs(Math.round(performance.now() - t0)); } catch { setPingMs(null); } }, 5000); return (
+      
+<style>{`.gf-speaking-ring{box-shadow:0 0 0 3px #23a55a,0 0 14px rgba(35,165,90,.65)!important;border-color:#23a55a!important;}`}</style>) => { window.clearInterval(id); window.clearInterval(pingId); }; }, [connected, camOn, screenOn]);
   const formatTimer = (sec: number) => { const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; };
   // Démarrer / arrêter le vrai flux vidéo de la caméra
   useEffect(() => {
@@ -467,7 +485,7 @@ export default function App() {
               display: 'block',
             }}
           />
-        {currentRoom === "Gaming" && remotePeers.filter((id) => id !== (username || "Fried")).map((id) => (<div key={id} className="gf-voice-member"><div className="gf-voice-avatar">{id.slice(0,2).toUpperCase()}</div><span>{id}</span></div>))}</div>
+        </div>
 
         <div className="channels-list">
           <div className="cat-header">
@@ -490,7 +508,7 @@ export default function App() {
               <button type="button" className={`channel-item ${activeView === "voice" && currentRoom === room ? "active" : ""}`} onClick={() => { setCurrentRoom(room); setActiveView("voice"); }}>
                 <span className="gf-channel-row"><span className="gf-channel-left">{getChannelIcon(room)}<span>{room}</span></span>{connected && currentRoom === room && <span className="gf-room-timer">{formatTimer(roomSeconds)}</span>}</span>
               </button>
-              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${speaking && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
+              {connected && currentRoom === room && (<div className="gf-voice-member"><div className={`gf-voice-avatar ${(speaking || speakingIds.includes(username || "Fried")) && !micMuted ? "speaking" : ""}`} style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}>{!avatar && initials}</div><span>{username || "Fried"}</span></div>)}
             </div>
           ))}
         </div>
@@ -524,7 +542,7 @@ export default function App() {
           <div className="user-info">
             <div
               className={`user-avatar user-avatar-img ${
-                connected && speaking && !micMuted ? 'speaking' : ''
+                connected && (speaking || speakingIds.includes(username || "Fried")) && !micMuted ? 'speaking' : ''
               }`}
               style={avatar ? { backgroundImage: `url(${avatar})` } : undefined}
             >
@@ -677,7 +695,7 @@ export default function App() {
           ) : (
             <div className="voice-stage">
               <div
-                className={`video-tile ${speaking && !micMuted ? 'speaking' : ''}`}
+                className={`video-tile ${(speaking || speakingIds.includes(username || "Fried")) && !micMuted ? 'speaking' : ''}`}
                 onClick={() => setSpeaking((s) => !s)}
                 title="Clique pour tester le contour vert"
               >
