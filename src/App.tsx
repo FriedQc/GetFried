@@ -36,7 +36,7 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [remotePeers, setRemotePeers] = useState<string[]>([]);
   const lkRoomRef = useRef<Room | null>(null);
-  const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((el) => el.remove()); lkRoomRef.current?.disconnect(); lkRoomRef.current = null; setRemotePeers([]); };
+  const cleanupLiveKit = () => { document.querySelectorAll("[data-lk]").forEach((el) => { const m = el as HTMLMediaElement; try { m.pause?.(); m.srcObject = null; } catch {} el.remove(); }); lkRoomRef.current?.removeAllListeners(); lkRoomRef.current?.disconnect(); lkRoomRef.current = null; setRemotePeers([]); setSpeaking(false); };
   const joinLiveKit = async () => {
     try {
       cleanupLiveKit();
@@ -57,10 +57,8 @@ export default function App() {
           }
           syncPeers();
         })
-        .on(RoomEvent.TrackUnsubscribed, (track) => {
-          track.detach().forEach((el) => el.remove());
-          syncPeers();
-        });
+        .on(RoomEvent.TrackUnsubscribed, (track) => { track.detach().forEach((el) => { const m = el as HTMLMediaElement; try { m.pause?.(); } catch {} el.remove(); }); syncPeers(); })
+        .on(RoomEvent.ActiveSpeakersChanged, (speakers) => { const me = (username || "Fried").trim(); const active = speakers.some((sp) => sp.identity === me || sp.isLocal); setSpeaking(active && !micMuted); });
       await room.connect(data.url, data.token);
       await room.localParticipant.setMicrophoneEnabled(!micMuted);
       syncPeers();
