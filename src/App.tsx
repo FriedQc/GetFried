@@ -40,7 +40,6 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [chatOpen, setChatOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [theme, setTheme] = useState<string>(() => localStorage.getItem('gf_theme') || 'default');
   const [speaking, setSpeaking] = useState(false);
   const [micTestOn, setMicTestOn] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
@@ -100,8 +99,6 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('gf_username', username);
-    localStorage.setItem('gf_theme', theme);
-    document.documentElement.setAttribute('data-gf-theme', theme);
   }, [username]);
 
   useEffect(() => {
@@ -422,16 +419,6 @@ export default function App() {
           <div className="cat-header">
             <span className="cat-title">Texte</span>
           </div>
-            <div className="field">
-              <label htmlFor="theme-select">Thème (réversible)</label>
-              <select id="theme-select" value={theme} onChange={(e) => setTheme(e.target.value)}>
-                <option value="default">Défaut (turquoise / sombre)</option>
-                <option value="amber">Ambre GetFried</option>
-                <option value="violet">Violet GF</option>
-                <option value="studio">Studio</option>
-              </select>
-            </div>
-
           <button
             type="button"
             className={`channel-item ${activeView === 'text' ? 'active' : ''}`}
@@ -715,7 +702,6 @@ export default function App() {
                   <button
                     type="button"
                     className="dock-arrow"
-                    className={`dock-arrow ${camOn && !screenOn && selectedCamAudio ? "gf-cam-audio-dot" : ""}`}
                     title="Choisir la caméra et son audio"
                     onClick={() => togglePopover('cam')}
                   >
