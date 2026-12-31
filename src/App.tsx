@@ -50,8 +50,7 @@ export default function App() {
       room.on(RoomEvent.ParticipantConnected, syncPeers).on(RoomEvent.ParticipantDisconnected, syncPeers)
         .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
           if (track.kind === Track.Kind.Audio || track.kind === Track.Kind.Video) {
-            const el = track.attach();
-            el.autoplay = true;
+            const el = track.attach() as HTMLMediaElement; el.autoplay = true; el.setAttribute("playsinline", ""); void el.play?.().catch(() => {});
             el.setAttribute('data-lk', participant.identity);
             document.body.appendChild(el);
           }
