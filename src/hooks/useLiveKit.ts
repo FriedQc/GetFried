@@ -419,39 +419,57 @@ document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach(
 });
 }, [deafened]);
 
-const toggleCamera = useCallback(
-async (deviceId?: string) => {
-  const room = roomRef.current;
-  if (!room) return;
-  const targetDevice = deviceId || selectedCameraId;
-  if (deviceId) setSelectedCameraId(deviceId);
-
-  if (cameraEnabled && !deviceId) {
-    await room.localParticipant.setCameraEnabled(false).catch(() => {});
-    setCameraEnabled(false);
-    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
-    await stopStreamAudioTrack(room);
-    syncParticipants(room);
-    return;
-  }
-
-  try {
-    const prevPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
-    if (prevPub?.videoTrack && cameraVideoRef.current) prevPub.videoTrack.detach(cameraVideoRef.current);
-    if (cameraEnabled) await room.localParticipant.setCameraEnabled(false).catch(() => {});
-    const pub = await room.localParticipant.setCameraEnabled(true, targetDevice ? { deviceId: { exact: targetDevice } } : undefined);
-    const videoTrack = pub?.videoTrack;
-    if (videoTrack && cameraVideoRef.current) {
-      videoTrack.attach(cameraVideoRef.current);
+  const toggleCamera = useCallback(
+  async (deviceId?: string) => {
+    const room = roomRef.current;
+    if (!room) return;
+    if (cameraEnabled && !deviceId) {
+      await room.localParticipant.setCameraEnabled(false).catch(() => {});
+      setCameraEnabled(false);
+      if (cameraVideoRef.current) {
+        cameraVideoRef.current.pause();
+        cameraVideoRef.current.srcObject = null;
+      }
+      await stopStreamAudioTrack(room);
+      syncParticipants(room);
+      return;
     }
-    setCameraEnabled(true);
-    await refreshDevices();
-    syncParticipants(room);
-  } catch (err) {
-    setError(err instanceof Error ? err.message : 'Caméra indisponible');
-  }
-},
-[cameraEnabled, refreshDevices, selectedCameraId, stopStreamAudioTrack, syncParticipants]
+    const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    const cams = devs.filter((d) => d.kind === 'videoinput');
+    const physical = cams.find((d) => !/obs|virtual/i.test(d.label));
+    const target = deviceId || physical?.deviceId || selectedCameraId || cams[0]?.deviceId;
+    if (target) setSelectedCameraId(target);
+    try {
+      const prevPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+      if (prevPub?.videoTrack && cameraVideoRef.current) {
+        prevPub.videoTrack.detach(cameraVideoRef.current);
+      }
+      if (cameraEnabled && target && typeof room.switchActiveDevice === 'function') {
+        await room.switchActiveDevice('videoinput', target);
+      } else {
+        if (prevPub) {
+          await room.localParticipant.setCameraEnabled(false).catch(() => {});
+        }
+        await room.localParticipant.setCameraEnabled(
+          true,
+          target ? { deviceId: { exact: target } } : undefined
+        );
+      }
+      const nextPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+      const videoEl = cameraVideoRef.current;
+      if (nextPub?.videoTrack && videoEl) {
+        videoEl.srcObject = null;
+        nextPub.videoTrack.attach(videoEl);
+        await videoEl.play().catch(() => {});
+      }
+      setCameraEnabled(true);
+      await refreshDevices();
+      syncParticipants(room);
+    } catch (err) {
+      console.error('toggleCamera failed:', err);
+    }
+  },
+  [cameraEnabled, selectedCameraId, refreshDevices, syncParticipants]
 );
 
 const toggleStreamAudio = useCallback(
