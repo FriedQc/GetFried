@@ -103,6 +103,7 @@ return (
     onChangeBitrate={setBitrateKbps}
     onChangeVideoPreset={setVideoPreset}
     onJoinChannel={(ch) => { setActiveChannel(ch); void livekit.joinChannel(ch); }}
+    onDisconnect={() => { void livekit.disconnectRoom(); }}
     onToggleScreenShare={() => { void livekit.toggleScreenShare(); }}
     onToggleCamera={(id) => { void livekit.toggleCamera(id); }}
     onToggleStreamAudio={(id) => { void livekit.toggleStreamAudio(id); }}
