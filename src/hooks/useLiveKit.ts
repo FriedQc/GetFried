@@ -1,15 +1,18 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
 Room,
 RoomEvent,
 Track,
+createLocalAudioTrack,
+type LocalAudioTrack,
+type LocalTrackPublication,
 type RemoteParticipant,
 type RemoteTrackPublication,
-type LocalTrackPublication,
 } from 'livekit-client';
 import type {
 BitrateKbps,
 ChatMessage,
+MediaDeviceOption,
 RoomParticipant,
 UserProfile,
 VideoPresetId,
@@ -26,9 +29,42 @@ onSystemMessage: (text: string) => void;
 onChatMessage: (msg: ChatMessage) => void;
 }
 
+type CueKind = 'join' | 'leave' | 'mute' | 'unmute';
+
+function playDiscordCue(kind: CueKind) {
+try {
+const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+if (!AudioCtx) return;
+const ctx = new AudioCtx();
+const now = ctx.currentTime;
+const notes =
+  kind === 'join' ? [523.25, 659.25] :
+  kind === 'leave' ? [659.25, 440] :
+  kind === 'mute' ? [392, 293.66] :
+  [329.63, 493.88];
+
+notes.forEach((freq, i) => {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now + i * 0.08);
+  gain.gain.setValueAtTime(0.001, now + i * 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.08 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.14);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now + i * 0.08);
+  osc.stop(now + i * 0.08 + 0.15);
+});
+window.setTimeout(() => void ctx.close().catch(() => {}), 500);
+} catch {
+// Ignore
+}
+}
+
 function cleanupAudioElements(identity?: string) {
 const selector = identity
-? `audio[data-lk-audio="1"][data-peer="${identity}"]`
+? 'audio[data-lk-audio="1"][data-peer="' + identity + '"]'
 : 'audio[data-lk-audio="1"]';
 document.querySelectorAll<HTMLAudioElement>(selector).forEach((el) => {
 try {
@@ -60,6 +96,8 @@ onChatMessage,
 }: UseLiveKitOptions) {
 const roomRef = useRef<Room | null>(null);
 const screenVideoRef = useRef<HTMLVideoElement | null>(null);
+const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+const streamAudioTrackRef = useRef<LocalAudioTrack | null>(null);
 
 const [connectedChannel, setConnectedChannel] = useState<VoiceChannelId | null>(null);
 const [connecting, setConnecting] = useState(false);
@@ -67,7 +105,46 @@ const [participants, setParticipants] = useState<RoomParticipant[]>([]);
 const [micMuted, setMicMuted] = useState(false);
 const [deafened, setDeafened] = useState(false);
 const [sharingScreen, setSharingScreen] = useState(false);
+const [cameraEnabled, setCameraEnabled] = useState(false);
+const [streamAudioEnabled, setStreamAudioEnabled] = useState(false);
 const [error, setError] = useState<string | null>(null);
+
+const [audioInputs, setAudioInputs] = useState<MediaDeviceOption[]>([]);
+const [audioOutputs, setAudioOutputs] = useState<MediaDeviceOption[]>([]);
+const [videoInputs, setVideoInputs] = useState<MediaDeviceOption[]>([]);
+const [selectedMicId, setSelectedMicId] = useState<string>('');
+const [selectedSpeakerId, setSelectedSpeakerId] = useState<string>('');
+const [selectedCameraId, setSelectedCameraId] = useState<string>('');
+const [selectedStreamAudioId, setSelectedStreamAudioId] = useState<string>('');
+
+const refreshDevices = useCallback(async () => {
+try {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const mics = devices
+    .filter((d) => d.kind === 'audioinput')
+    .map((d, i) => ({ deviceId: d.deviceId, label: d.label || 'Micro ' + (i + 1) }));
+  const speakers = devices
+    .filter((d) => d.kind === 'audiooutput')
+    .map((d, i) => ({ deviceId: d.deviceId, label: d.label || 'Sortie ' + (i + 1) }));
+  const cams = devices
+    .filter((d) => d.kind === 'videoinput')
+    .map((d, i) => ({ deviceId: d.deviceId, label: d.label || 'Caméra ' + (i + 1) }));
+
+  setAudioInputs(mics);
+  setAudioOutputs(speakers);
+  setVideoInputs(cams);
+  if (!selectedMicId && mics[0]) setSelectedMicId(mics[0].deviceId);
+  if (!selectedSpeakerId && speakers[0]) setSelectedSpeakerId(speakers[0].deviceId);
+  if (!selectedCameraId && cams[0]) setSelectedCameraId(cams[0].deviceId);
+  if (!selectedStreamAudioId && mics[0]) setSelectedStreamAudioId(mics[0].deviceId);
+} catch {
+  // Ignore
+}
+}, [selectedCameraId, selectedMicId, selectedSpeakerId, selectedStreamAudioId]);
+
+useEffect(() => {
+void refreshDevices();
+}, [refreshDevices]);
 
 const syncParticipants = useCallback((room: Room | null) => {
 if (!room) {
@@ -77,9 +154,9 @@ if (!room) {
 
 const list: RoomParticipant[] = [];
 const localMeta = parseMetadata(room.localParticipant.metadata);
-const localHasScreen = Array.from(room.localParticipant.trackPublications.values()).some(
-  (pub) => pub.source === Track.Source.ScreenShare && pub.track
-);
+const localPubs = Array.from(room.localParticipant.trackPublications.values());
+const localHasScreen = localPubs.some((pub) => pub.source === Track.Source.ScreenShare && pub.track);
+const localHasCam = localPubs.some((pub) => pub.source === Track.Source.Camera && pub.track);
 
 list.push({
   identity: room.localParticipant.identity,
@@ -88,14 +165,15 @@ list.push({
   isLocal: true,
   isSpeaking: room.localParticipant.isSpeaking,
   isMuted: !room.localParticipant.isMicrophoneEnabled,
+  hasCamera: localHasCam,
   hasScreenShare: localHasScreen,
 });
 
 room.remoteParticipants.forEach((remote: RemoteParticipant) => {
   const meta = parseMetadata(remote.metadata);
-  const hasScreen = Array.from(remote.trackPublications.values()).some(
-    (pub) => pub.source === Track.Source.ScreenShare && pub.track
-  );
+  const pubs = Array.from(remote.trackPublications.values());
+  const hasScreen = pubs.some((pub) => pub.source === Track.Source.ScreenShare && pub.track);
+  const hasCam = pubs.some((pub) => pub.source === Track.Source.Camera && pub.track);
   list.push({
     identity: remote.identity,
     gamertag: meta.gamertag || remote.name || remote.identity,
@@ -103,6 +181,7 @@ room.remoteParticipants.forEach((remote: RemoteParticipant) => {
     isLocal: false,
     isSpeaking: remote.isSpeaking,
     isMuted: !remote.isMicrophoneEnabled,
+    hasCamera: hasCam,
     hasScreenShare: hasScreen,
   });
 });
@@ -124,16 +203,31 @@ for (const remote of room.remoteParticipants.values()) {
 }
 }, []);
 
+const stopStreamAudioTrack = useCallback(async (room?: Room | null) => {
+setStreamAudioEnabled(false);
+const track = streamAudioTrackRef.current;
+streamAudioTrackRef.current = null;
+if (track) {
+  try {
+    await room?.localParticipant.unpublishTrack(track, true);
+  } catch {
+    // Ignore
+  }
+  track.stop();
+}
+}, []);
+
 const disconnectRoom = useCallback(async () => {
 const room = roomRef.current;
 roomRef.current = null;
 setConnectedChannel(null);
 setSharingScreen(false);
+setCameraEnabled(false);
 setParticipants([]);
+await stopStreamAudioTrack(room);
 
-if (screenVideoRef.current) {
-  screenVideoRef.current.srcObject = null;
-}
+if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
+if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
 
 if (room) {
   try {
@@ -143,7 +237,8 @@ if (room) {
   }
 }
 cleanupAudioElements();
-}, []);
+playDiscordCue('leave');
+}, [stopStreamAudioTrack]);
 
 const joinChannel = useCallback(
 async (channelId: VoiceChannelId) => {
@@ -166,9 +261,10 @@ async (channelId: VoiceChannelId) => {
   setError(null);
 
   try {
-    const identity = `${profile.gamertag.toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'user'}-${Math.random()
-      .toString(36)
-      .slice(2, 6)}`;
+    const identity =
+      (profile.gamertag.toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'user') +
+      '-' +
+      Math.random().toString(36).slice(2, 6);
 
     const url = new URL(tokenEndpoint, window.location.origin);
     url.searchParams.set('room', channel.roomName);
@@ -176,28 +272,23 @@ async (channelId: VoiceChannelId) => {
     url.searchParams.set('name', profile.gamertag);
 
     const res = await fetch(url.toString());
-    if (!res.ok) {
-      throw new Error(`Erreur jeton LiveKit (${res.status})`);
-    }
+    if (!res.ok) throw new Error('Erreur jeton LiveKit (' + res.status + ')');
     const data = (await res.json()) as { token?: string };
-    if (!data.token) {
-      throw new Error('Jeton LiveKit manquant');
-    }
+    if (!data.token) throw new Error('Jeton LiveKit manquant');
 
-    const room = new Room({
-      adaptiveStream: true,
-      dynacast: true,
-    });
+    const room = new Room({ adaptiveStream: true, dynacast: true });
 
     room.on(RoomEvent.ParticipantConnected, (p: RemoteParticipant) => {
       syncParticipants(room);
-      onSystemMessage(`${p.name || p.identity} a rejoint ${channel.name}.`);
+      playDiscordCue('join');
+      onSystemMessage((p.name || p.identity) + ' a rejoint ' + channel.name + '.');
     });
 
     room.on(RoomEvent.ParticipantDisconnected, (p: RemoteParticipant) => {
       cleanupAudioElements(p.identity);
       syncParticipants(room);
-      onSystemMessage(`${p.name || p.identity} a quitté ${channel.name}.`);
+      playDiscordCue('leave');
+      onSystemMessage((p.name || p.identity) + ' a quitté ' + channel.name + '.');
     });
 
     room.on(RoomEvent.ActiveSpeakersChanged, () => syncParticipants(room));
@@ -211,6 +302,11 @@ async (channelId: VoiceChannelId) => {
         el.setAttribute('data-lk-audio', '1');
         el.dataset.peer = p.identity;
         el.muted = deafened;
+        if (selectedSpeakerId && 'setSinkId' in el) {
+          void (el as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> })
+            .setSinkId(selectedSpeakerId)
+            .catch(() => {});
+        }
         document.body.appendChild(el);
         void el.play().catch(() => {});
       } else if (track.kind === Track.Kind.Video && pub.source === Track.Source.ScreenShare) {
@@ -221,9 +317,7 @@ async (channelId: VoiceChannelId) => {
 
     room.on(RoomEvent.TrackUnsubscribed, (track, _pub, p: RemoteParticipant) => {
       track.detach().forEach((el) => el.remove());
-      if (track.kind === Track.Kind.Audio) {
-        cleanupAudioElements(p.identity);
-      }
+      if (track.kind === Track.Kind.Audio) cleanupAudioElements(p.identity);
       syncParticipants(room);
     });
 
@@ -239,24 +333,25 @@ async (channelId: VoiceChannelId) => {
     await room.connect(livekitUrl, data.token);
     try {
       await room.localParticipant.setMetadata(
-        JSON.stringify({
-          gamertag: profile.gamertag,
-          avatarDataUrl: profile.avatarDataUrl,
-        })
+        JSON.stringify({ gamertag: profile.gamertag, avatarDataUrl: profile.avatarDataUrl })
       );
     } catch {
-      // Ignore si la permission metadata est refusée
+      // Ignore
     }
 
+    if (selectedMicId) {
+      await room.switchActiveDevice('audioinput', selectedMicId).catch(() => {});
+    }
     await room.localParticipant.setMicrophoneEnabled(!micMuted);
+    await refreshDevices();
 
     roomRef.current = room;
     setConnectedChannel(channelId);
     syncParticipants(room);
-    onSystemMessage(`Connecté à ${channel.name}.`);
+    playDiscordCue('join');
+    onSystemMessage('Connecté à ' + channel.name + '.');
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Connexion LiveKit impossible';
-    setError(message);
+    setError(err instanceof Error ? err.message : 'Connexion LiveKit impossible');
     await disconnectRoom();
   } finally {
     setConnecting(false);
@@ -270,13 +365,40 @@ async (channelId: VoiceChannelId) => {
   onChatMessage,
   onSystemMessage,
   profile,
+  refreshDevices,
+  selectedMicId,
+  selectedSpeakerId,
   syncParticipants,
 ]
 );
 
+const selectAudioInput = useCallback(async (deviceId: string) => {
+setSelectedMicId(deviceId);
+const room = roomRef.current;
+if (room && deviceId) {
+  await room.switchActiveDevice('audioinput', deviceId).catch(() => {});
+}
+}, []);
+
+const selectAudioOutput = useCallback(async (deviceId: string) => {
+setSelectedSpeakerId(deviceId);
+const room = roomRef.current;
+if (room && deviceId) {
+  await room.switchActiveDevice('audiooutput', deviceId).catch(() => {});
+}
+document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach((el) => {
+  if ('setSinkId' in el) {
+    void (el as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> })
+      .setSinkId(deviceId)
+      .catch(() => {});
+  }
+});
+}, []);
+
 const toggleMic = useCallback(async () => {
 const nextMuted = !micMuted;
 setMicMuted(nextMuted);
+playDiscordCue(nextMuted ? 'mute' : 'unmute');
 const room = roomRef.current;
 if (room) {
   try {
@@ -291,46 +413,101 @@ if (room) {
 const toggleDeafen = useCallback(() => {
 const nextDeaf = !deafened;
 setDeafened(nextDeaf);
+playDiscordCue(nextDeaf ? 'mute' : 'unmute');
 document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach((el) => {
   el.muted = nextDeaf;
 });
 }, [deafened]);
+
+const toggleCamera = useCallback(
+async (deviceId?: string) => {
+  const room = roomRef.current;
+  if (!room) return;
+  const targetDevice = deviceId || selectedCameraId;
+  if (deviceId) setSelectedCameraId(deviceId);
+
+  if (cameraEnabled && !deviceId) {
+    await room.localParticipant.setCameraEnabled(false).catch(() => {});
+    setCameraEnabled(false);
+    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
+    await stopStreamAudioTrack(room);
+    syncParticipants(room);
+    return;
+  }
+
+  try {
+    const pub = await room.localParticipant.setCameraEnabled(
+      true,
+      targetDevice ? { deviceId: { exact: targetDevice } } : undefined
+    );
+    const videoTrack = pub?.videoTrack;
+    if (videoTrack && cameraVideoRef.current) {
+      videoTrack.attach(cameraVideoRef.current);
+    }
+    setCameraEnabled(true);
+    await refreshDevices();
+    syncParticipants(room);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Caméra indisponible');
+  }
+},
+[cameraEnabled, refreshDevices, selectedCameraId, stopStreamAudioTrack, syncParticipants]
+);
+
+const toggleStreamAudio = useCallback(
+async (deviceId?: string) => {
+  const room = roomRef.current;
+  if (!room || !cameraEnabled) {
+    await stopStreamAudioTrack(room);
+    return;
+  }
+  const nextDevice = deviceId || selectedStreamAudioId;
+  if (deviceId) setSelectedStreamAudioId(deviceId);
+
+  if (streamAudioEnabled && !deviceId) {
+    await stopStreamAudioTrack(room);
+    return;
+  }
+
+  try {
+    await stopStreamAudioTrack(room);
+    const track = await createLocalAudioTrack({
+      deviceId: nextDevice ? { exact: nextDevice } : undefined,
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+    });
+    await room.localParticipant.publishTrack(track, { name: 'stream-audio' });
+    streamAudioTrackRef.current = track;
+    setStreamAudioEnabled(true);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Entrée audio stream impossible');
+  }
+},
+[cameraEnabled, selectedStreamAudioId, stopStreamAudioTrack, streamAudioEnabled]
+);
 
 const toggleScreenShare = useCallback(async () => {
 const room = roomRef.current;
 if (!room) return;
 
 if (sharingScreen) {
-  try {
-    await room.localParticipant.setScreenShareEnabled(false);
-  } catch {
-    // Ignore
-  }
+  await room.localParticipant.setScreenShareEnabled(false).catch(() => {});
   setSharingScreen(false);
-  if (screenVideoRef.current) {
-    screenVideoRef.current.srcObject = null;
-  }
+  if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
   syncParticipants(room);
   return;
 }
 
 const preset = VIDEO_PRESETS[videoPreset];
-
 try {
   const pub: LocalTrackPublication | undefined =
     await room.localParticipant.setScreenShareEnabled(true, {
       audio: true,
-      resolution: {
-        width: preset.width,
-        height: preset.height,
-        frameRate: preset.frameRate,
-      },
+      resolution: { width: preset.width, height: preset.height, frameRate: preset.frameRate },
     });
-
   const videoTrack = pub?.videoTrack;
-  if (videoTrack && screenVideoRef.current) {
-    videoTrack.attach(screenVideoRef.current);
-  }
+  if (videoTrack && screenVideoRef.current) videoTrack.attach(screenVideoRef.current);
   void bitrateKbps;
   setSharingScreen(true);
   syncParticipants(room);
@@ -345,7 +522,7 @@ async (text: string) => {
   if (!trimmed || !profile) return;
 
   const msg: ChatMessage = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
     author: profile.gamertag,
     avatarDataUrl: profile.avatarDataUrl,
     text: trimmed,
@@ -353,15 +530,10 @@ async (text: string) => {
   };
 
   onChatMessage(msg);
-
   const room = roomRef.current;
   if (room) {
     const encoded = new TextEncoder().encode(JSON.stringify(msg));
-    try {
-      await room.localParticipant.publishData(encoded, { reliable: true });
-    } catch {
-      // Ignore
-    }
+    await room.localParticipant.publishData(encoded, { reliable: true }).catch(() => {});
   }
 },
 [onChatMessage, profile]
@@ -385,13 +557,27 @@ participants,
 micMuted,
 deafened,
 sharingScreen,
+cameraEnabled,
+streamAudioEnabled,
 error,
 screenVideoRef,
+cameraVideoRef,
+audioInputs,
+audioOutputs,
+videoInputs,
+selectedMicId,
+selectedSpeakerId,
+selectedCameraId,
+selectedStreamAudioId,
 joinChannel,
 disconnectRoom,
 toggleMic,
 toggleDeafen,
+toggleCamera,
+toggleStreamAudio,
 toggleScreenShare,
+selectAudioInput,
+selectAudioOutput,
 sendChatMessage,
 };
 }
