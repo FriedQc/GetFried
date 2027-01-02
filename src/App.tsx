@@ -1,3 +1,4 @@
+import { loadDevicePrefs, saveDevicePrefs } from './utils/devicePrefs';
 import { useCallback, useState } from 'react';
 import type { BitrateKbps, ChatMessage, VideoPresetId, VoiceChannelId } from './types';
 import { useProfile } from './hooks/useProfile';
@@ -7,6 +8,9 @@ import { ChannelSidebar } from './components/ChannelSidebar';
 import { StageAndChat } from './components/StageAndChat';
 
 export function App() {
+  void saveDevicePrefs;
+  const savedDevicePrefs = loadDevicePrefs();
+  void savedDevicePrefs;
 const { profile, saveProfile, uploadAvatar } = useProfile();
 const [profileModalOpen, setProfileModalOpen] = useState(false);
 const [settingsOpen, setSettingsOpen] = useState(false);
