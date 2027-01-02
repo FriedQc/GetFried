@@ -1789,3 +1789,24 @@ aside:has(.chat-form) {
   justify-content: center !important;
   cursor: pointer !important;
 }
+
+/* === GF CHAT ATTACHMENTS === */
+.gf-chat-attachment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.gf-chat-attachment-img {
+  max-width: 240px;
+  max-height: 180px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.gf-chat-attachment-link {
+  color: #fb923c;
+  text-decoration: underline;
+  word-break: break-all;
+  font-size: 12px;
+}

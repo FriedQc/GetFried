@@ -68,6 +68,7 @@ onSendMessage,
 }: StageAndChatProps) {
   const [dockMenu, setDockMenu] = useState<'cam' | 'audio' | 'screen' | null>(null);
 const [draft, setDraft] = useState('');
+  const gfAttachmentUrlsRef = React.useRef<Record<string, { url: string; name: string; mime: string }>>({});
 const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
 const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -417,7 +418,10 @@ return (
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  setDraft((prev) => (prev ? `${prev} [Fichier : ${file.name}]` : `[Fichier : ${file.name}]`));
+                  const id = `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                    const url = URL.createObjectURL(file);
+                    gfAttachmentUrlsRef.current[id] = { url, name: file.name, mime: file.type };
+                    setDraft((prev) => (prev ? `${prev} [Fichier:${id}:${file.name}]` : `[Fichier:${id}:${file.name}]`));
                   e.currentTarget.value = '';
                 }}
               />
