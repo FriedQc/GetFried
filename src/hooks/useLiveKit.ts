@@ -436,10 +436,10 @@ async (deviceId?: string) => {
   }
 
   try {
-    const pub = await room.localParticipant.setCameraEnabled(
-      true,
-      targetDevice ? { deviceId: { exact: targetDevice } } : undefined
-    );
+    const prevPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+    if (prevPub?.videoTrack && cameraVideoRef.current) prevPub.videoTrack.detach(cameraVideoRef.current);
+    if (cameraEnabled) await room.localParticipant.setCameraEnabled(false).catch(() => {});
+    const pub = await room.localParticipant.setCameraEnabled(true, targetDevice ? { deviceId: { exact: targetDevice } } : undefined);
     const videoTrack = pub?.videoTrack;
     if (videoTrack && cameraVideoRef.current) {
       videoTrack.attach(cameraVideoRef.current);
