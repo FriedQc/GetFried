@@ -98,12 +98,8 @@ background: #202636;
 color: #fff;
 }
 
-.channel-trailing-avatars {
-margin-left: auto;
-display: flex;
-align-items: center;
-gap: 4px;
-}
+.channel-trailing-avatars { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.channel-timer { margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; color: #4ade80; font-weight: 600; }
 
 .mini-avatar {
 width: 20px;
@@ -522,14 +518,7 @@ border: 1px solid #ef4444;
 font-size: 13px;
 }
 
-.stage-body {
-flex: 1;
-min-height: 0;
-padding: 18px;
-display: flex;
-align-items: center;
-justify-content: center;
-}
+.stage-body { position: relative; flex: 1; min-height: 0; padding: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
 .join-card {
 text-align: center;
@@ -539,14 +528,7 @@ border-radius: 14px;
 padding: 28px 36px;
 }
 
-.discord-stage {
-width: 100%;
-height: 100%;
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-gap: 14px;
-align-content: center;
-}
+.discord-stage { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px; overflow: hidden; }
 
 .discord-stage.layout-split {
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -560,11 +542,7 @@ grid-template-columns: minmax(0, 1fr);
 display: flex;
 }
 
-.discord-stage.is-solo-fullscreen .discord-tile {
-width: 100%;
-height: 100%;
-aspect-ratio: auto;
-}
+.discord-stage.is-solo-fullscreen .discord-tile { position: relative; min-height: 0; width: 100%; height: 100%; border-radius: 12px; background: #161a24; border: 2px solid #283044; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
 .discord-tile {
 position: relative;
@@ -625,17 +603,8 @@ font-weight: 600;
 display: none;
 }
 
-.stage-dock {
-width: 100%;
-display: flex;
-align-items: center;
-justify-content: center;
-flex-wrap: wrap;
-gap: 8px;
-padding: 10px 16px;
-border-top: 1px solid #242938;
-background: #141720;
-}
+.stage-dock { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: 14px; border: 1px solid #2c354c; background: rgba(20, 23, 32, 0.94); z-index: 30; }
+.stage-area:hover .stage-dock, .stage-dock:focus-within { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
 
 .dock-btn {
 border: 1px solid #323c54;

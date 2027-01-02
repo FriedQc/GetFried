@@ -102,7 +102,7 @@ return (
       <div className="stage-title">
         <span># {activeChannelObj?.name || 'Gaming'}</span>
         <span className="stage-badge">
-          {isConnectedActive ? participants.length + ' en vocal' : 'Hors ligne'}
+          {isConnectedActive ? participants.length + ' en vocal' : 'Aperçu du salon'}
         </span>
       </div>
 
@@ -149,7 +149,11 @@ return (
       {!isConnectedActive ? (
         <div className="join-card">
           <h2>{activeChannelObj?.name || 'Gaming'}</h2>
-          <p>{bitrateKbps} kbps • {VIDEO_PRESETS[videoPreset].label}</p>
+          <p>
+            {participants.length > 0
+              ? participants.map((p) => p.gamertag).join(', ') + ' dans le salon'
+              : bitrateKbps + ' kbps • ' + VIDEO_PRESETS[videoPreset].label}
+          </p>
           <button type="button" className="btn-primary" disabled={connecting} onClick={() => onJoinChannel(activeChannel)}>
             {connecting ? 'Connexion...' : 'Rejoindre le salon'}
           </button>
@@ -211,65 +215,65 @@ return (
           )}
         </div>
       )}
-    </div>
 
-    {isConnectedActive && (
-      <div className="stage-dock">
-        <select
-          className="preset-select"
-          value={selectedCameraId}
-          onChange={(e) => onToggleCamera(e.target.value)}
-          aria-label="Caméra ou OBS Virtual Camera"
-        >
-          {videoInputs.map((cam) => (
-            <option key={cam.deviceId} value={cam.deviceId}>{cam.label}</option>
-          ))}
-        </select>
-
-        <button
-          type="button"
-          className={'dock-btn ' + (cameraEnabled ? 'active' : '')}
-          onClick={() => onToggleCamera()}
-        >
-          {cameraEnabled ? 'Cam ON' : 'Caméra'}
-        </button>
-
-        <button
-          type="button"
-          disabled={!cameraEnabled}
-          className={'dock-btn ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
-          onClick={() => onToggleStreamAudio()}
-          title={cameraEnabled ? 'Entrée audio du stream' : 'Active la caméra pour activer Audio Stream'}
-        >
-          {cameraEnabled ? (streamAudioEnabled ? 'Audio Stream ON' : 'Audio Stream') : 'Audio Stream (Cam)'}
-        </button>
-
-        {cameraEnabled && (
+      {isConnectedActive && (
+        <div className="stage-dock">
           <select
             className="preset-select"
-            value={selectedStreamAudioId}
-            onChange={(e) => onToggleStreamAudio(e.target.value)}
-            aria-label="Entrée audio stream"
+            value={selectedCameraId}
+            onChange={(e) => onToggleCamera(e.target.value)}
+            aria-label="Caméra ou OBS Virtual Camera"
           >
-            {audioInputs.map((m) => (
-              <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
+            {videoInputs.map((cam) => (
+              <option key={cam.deviceId} value={cam.deviceId}>{cam.label}</option>
             ))}
           </select>
-        )}
 
-        <button
-          type="button"
-          className={'dock-btn ' + (sharingScreen ? 'active' : '')}
-          onClick={onToggleScreenShare}
-        >
-          {sharingScreen ? 'Arrêter Live' : 'Partager écran'}
-        </button>
+          <button
+            type="button"
+            className={'dock-btn ' + (cameraEnabled ? 'active' : '')}
+            onClick={() => onToggleCamera()}
+          >
+            {cameraEnabled ? 'Cam ON' : 'Caméra'}
+          </button>
 
-        <button type="button" className="dock-btn danger" onClick={onDisconnect}>
-          Quitter
-        </button>
-      </div>
-    )}
+          <button
+            type="button"
+            disabled={!cameraEnabled}
+            className={'dock-btn ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
+            onClick={() => onToggleStreamAudio()}
+            title={cameraEnabled ? 'Entrée audio du stream' : 'Active la caméra pour activer Audio Stream'}
+          >
+            {cameraEnabled ? (streamAudioEnabled ? 'Audio Stream ON' : 'Audio Stream') : 'Audio Stream (Cam)'}
+          </button>
+
+          {cameraEnabled && (
+            <select
+              className="preset-select"
+              value={selectedStreamAudioId}
+              onChange={(e) => onToggleStreamAudio(e.target.value)}
+              aria-label="Entrée audio stream"
+            >
+              {audioInputs.map((m) => (
+                <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
+              ))}
+            </select>
+          )}
+
+          <button
+            type="button"
+            className={'dock-btn ' + (sharingScreen ? 'active' : '')}
+            onClick={onToggleScreenShare}
+          >
+            {sharingScreen ? 'Arrêter Live' : 'Partager écran'}
+          </button>
+
+          <button type="button" className="dock-btn danger" onClick={onDisconnect}>
+            Quitter
+          </button>
+        </div>
+      )}
+    </div>
   </main>
 
   <aside className="chat-panel">

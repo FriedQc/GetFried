@@ -51,36 +51,26 @@ const showOnboarding = !profile || profileModalOpen;
 return (
 <div className="app-shell">
   <ChannelSidebar
-    profile={profile}
-    activeChannel={activeChannel}
-    connectedChannel={livekit.connectedChannel}
-    connecting={livekit.connecting}
-    participants={livekit.participants}
-    micMuted={livekit.micMuted}
-    deafened={livekit.deafened}
-    sharingScreen={livekit.sharingScreen}
-    cameraEnabled={livekit.cameraEnabled}
-    streamAudioEnabled={livekit.streamAudioEnabled}
-    audioInputs={livekit.audioInputs}
-    audioOutputs={livekit.audioOutputs}
-    videoInputs={livekit.videoInputs}
-    selectedMicId={livekit.selectedMicId}
-    selectedSpeakerId={livekit.selectedSpeakerId}
-    selectedCameraId={livekit.selectedCameraId}
-    selectedStreamAudioId={livekit.selectedStreamAudioId}
-    onSelectChannel={setActiveChannel}
-    onJoinChannel={(ch) => { setActiveChannel(ch); void livekit.joinChannel(ch); }}
-    onDisconnect={() => { void livekit.disconnectRoom(); }}
-    onToggleMic={() => { void livekit.toggleMic(); }}
-    onToggleDeafen={livekit.toggleDeafen}
-    onToggleCamera={(id) => { void livekit.toggleCamera(id); }}
-    onToggleStreamAudio={(id) => { void livekit.toggleStreamAudio(id); }}
-    onToggleScreenShare={() => { void livekit.toggleScreenShare(); }}
-    onSelectAudioInput={livekit.selectAudioInput}
-    onSelectAudioOutput={livekit.selectAudioOutput}
-    onOpenProfile={() => setProfileModalOpen(true)}
-    onOpenSettings={() => setSettingsOpen(true)}
-  />
+        profile={profile}
+        activeChannel={activeChannel}
+        connectedChannel={livekit.connectedChannel}
+        connecting={livekit.connecting}
+        participants={livekit.participants}
+        micMuted={livekit.micMuted}
+        deafened={livekit.deafened}
+        audioInputs={livekit.audioInputs}
+        audioOutputs={livekit.audioOutputs}
+        selectedMicId={livekit.selectedMicId}
+        selectedSpeakerId={livekit.selectedSpeakerId}
+        onSelectChannel={setActiveChannel}
+        onDisconnect={() => { void livekit.disconnectRoom(); }}
+        onToggleMic={() => { void livekit.toggleMic(); }}
+        onToggleDeafen={livekit.toggleDeafen}
+        onSelectAudioInput={livekit.selectAudioInput}
+        onSelectAudioOutput={livekit.selectAudioOutput}
+        onOpenProfile={() => setProfileModalOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
   <StageAndChat
     activeChannel={activeChannel}
