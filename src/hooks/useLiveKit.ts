@@ -115,7 +115,8 @@ const [videoInputs, setVideoInputs] = useState<MediaDeviceOption[]>([]);
 const [selectedMicId, setSelectedMicId] = useState<string>('');
 const [selectedSpeakerId, setSelectedSpeakerId] = useState<string>('');
 const [selectedCameraId, setSelectedCameraId] = useState<string>('');
-const [selectedStreamAudioId, setSelectedStreamAudioId] = useState<string>('');
+const [selectedStreamAudioId, setSelectedStreamAudioIdState] = useState<string>(() => { try { return localStorage.getItem('getfried_last_stream_audio_id') || ''; } catch { return ''; } });
+  const setSelectedStreamAudioId = useCallback((id: string) => { setSelectedStreamAudioIdState(id); try { if (id) localStorage.setItem('getfried_last_stream_audio_id', id); } catch {} }, []);
 
 const refreshDevices = useCallback(async () => {
 try {
@@ -136,7 +137,12 @@ try {
   if (!selectedMicId && mics[0]) setSelectedMicId(mics[0].deviceId);
   if (!selectedSpeakerId && speakers[0]) setSelectedSpeakerId(speakers[0].deviceId);
   if (!selectedCameraId && cams[0]) setSelectedCameraId(cams[0].deviceId);
-  if (!selectedStreamAudioId && mics[0]) setSelectedStreamAudioId(mics[0].deviceId);
+  const savedAudio = (() => { try { return localStorage.getItem('getfried_last_stream_audio_id') || ''; } catch { return ''; } })();
+      if (savedAudio && mics.some((m) => m.deviceId === savedAudio)) {
+        if (selectedStreamAudioId !== savedAudio) setSelectedStreamAudioId(savedAudio);
+      } else if (!selectedStreamAudioId && mics[0]) {
+        setSelectedStreamAudioId(mics[0].deviceId);
+      }
 } catch {
   // Ignore
 }
@@ -455,24 +461,27 @@ document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach(
       if (prevPub?.videoTrack && cameraVideoRef.current) {
         prevPub.videoTrack.detach(cameraVideoRef.current);
       }
-      if (cameraEnabled && target && typeof room.switchActiveDevice === 'function') {
-        await room.switchActiveDevice('videoinput', target);
-      } else {
-        if (prevPub) {
-          await room.localParticipant.setCameraEnabled(false).catch(() => {});
+      if (prevPub) {
+        await room.localParticipant.setCameraEnabled(false).catch(() => {});
+      }
+      await room.localParticipant.setCameraEnabled(
+        true,
+        target ? { deviceId: { exact: target } } : undefined
+      );
+      if (target && typeof room.switchActiveDevice === 'function') {
+        await room.switchActiveDevice('videoinput', target).catch(() => {});
+      }
+      const attachNow = async () => {
+        const nextPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+        const videoEl = cameraVideoRef.current;
+        if (nextPub?.videoTrack && videoEl) {
+          videoEl.srcObject = null;
+          nextPub.videoTrack.attach(videoEl);
+          await videoEl.play().catch(() => {});
         }
-        await room.localParticipant.setCameraEnabled(
-          true,
-          target ? { deviceId: { exact: target } } : undefined
-        );
-      }
-      const nextPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
-      const videoEl = cameraVideoRef.current;
-      if (nextPub?.videoTrack && videoEl) {
-        videoEl.srcObject = null;
-        nextPub.videoTrack.attach(videoEl);
-        await videoEl.play().catch(() => {});
-      }
+      };
+      await attachNow();
+      setTimeout(() => { void attachNow(); }, 180);
       setCameraEnabled(true);
       await refreshDevices();
       syncParticipants(room);
