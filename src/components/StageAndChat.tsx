@@ -67,9 +67,10 @@ onToggleStreamAudio,
 onSendMessage,
 }: StageAndChatProps) {
 const [draft, setDraft] = useState('');
-  const [chatOpen, setChatOpen] = useState(true);
+const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
 const [focusedId, setFocusedId] = useState<string | null>(null);
+const [copiedInvite, setCopiedInvite] = useState(false);
 
 const activeChannelObj = VOICE_CHANNELS.find((c) => c.id === activeChannel);
 const isConnectedActive = connectedChannel === activeChannel;
@@ -85,7 +86,9 @@ const resolvedLayout: StageLayoutMode =
 layoutMode === 'auto'
   ? activeMediaParticipants.length >= 2
     ? 'split'
-    : 'focus'
+    : participants.length === 1
+      ? 'focus'
+      : 'split'
   : layoutMode;
 
 const handleSubmit = (e: FormEvent) => {
@@ -94,6 +97,17 @@ const trimmed = draft.trim();
 if (!trimmed) return;
 onSendMessage(trimmed);
 setDraft('');
+};
+
+const handleCopyInvite = async () => {
+try {
+  const url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(activeChannel);
+  await navigator.clipboard.writeText(url);
+  setCopiedInvite(true);
+  window.setTimeout(() => setCopiedInvite(false), 1800);
+} catch {
+  setCopiedInvite(false);
+}
 };
 
 return (
@@ -128,7 +142,7 @@ return (
           ))}
         </select>
 
-            <button
+        <button
           type="button"
           className={'chat-toggle-btn ' + (chatOpen ? 'active' : '')}
           onClick={() => setChatOpen((prev) => !prev)}
@@ -170,59 +184,75 @@ return (
           </button>
         </div>
       ) : (
-        <div
-          className={
-            'discord-stage ' +
-            (soloLocalMedia ? 'is-solo-fullscreen ' : '') +
-            'layout-' +
-            resolvedLayout
-          }
-        >
-          {participants.map((p) => {
-            const isFocused = focusedId === p.identity;
-            const showScreen = p.isLocal && sharingScreen;
-            const showCam = p.isLocal && cameraEnabled && !sharingScreen;
-            const hasLiveMedia = showScreen || showCam || p.hasScreenShare || p.hasCamera;
+        <div className="gf-stage-wrap">
+          <div
+            className={
+              'gf-stage ' +
+              (soloLocalMedia ? 'is-solo-media ' : '') +
+              'count-' +
+              Math.min(participants.length, 4) +
+              ' mode-' +
+              resolvedLayout
+            }
+          >
+            {participants.map((p) => {
+              const isFocused = focusedId === p.identity;
+              const showScreen = p.isLocal && sharingScreen;
+              const showCam = p.isLocal && cameraEnabled && !sharingScreen;
+              const hasLiveMedia = showScreen || showCam || p.hasScreenShare || p.hasCamera;
 
-            return (
-              <div
-                key={p.identity}
-                className={
-                  'discord-tile ' +
-                  (p.isSpeaking ? 'speaking ' : '') +
-                  (hasLiveMedia ? 'has-media ' : '') +
-                  (isFocused ? 'is-focused' : '')
-                }
-                onClick={() => setFocusedId(isFocused ? null : p.identity)}
-              >
-                {showScreen && (
-                  <video ref={screenVideoRef} autoPlay playsInline muted className="discord-tile-video" />
-                )}
-                {showCam && (
-                  <video ref={cameraVideoRef} autoPlay playsInline muted className="discord-tile-video" />
-                )}
-                {!showScreen && !showCam && (
-                  <div className="discord-tile-avatar">
-                    {p.avatarDataUrl ? (
-                      <img src={p.avatarDataUrl} alt={p.gamertag} />
-                    ) : (
-                      <span>{p.gamertag.slice(0, 1).toUpperCase()}</span>
-                    )}
+              return (
+                <div
+                  key={p.identity}
+                  className={
+                    'gf-tile ' +
+                    (p.isSpeaking ? 'is-speaking ' : '') +
+                    (hasLiveMedia ? 'has-media ' : '') +
+                    (isFocused ? 'is-focused' : '')
+                  }
+                  onClick={() => setFocusedId(isFocused ? null : p.identity)}
+                >
+                  {showScreen && (
+                    <video ref={screenVideoRef} autoPlay playsInline muted className="gf-tile-video" />
+                  )}
+                  {showCam && (
+                    <video ref={cameraVideoRef} autoPlay playsInline muted className="gf-tile-video" />
+                  )}
+                  {!showScreen && !showCam && (
+                    <div className="gf-tile-center">
+                      <div className={'gf-tile-avatar ' + (p.isSpeaking ? 'is-speaking' : '')}>
+                        {p.avatarDataUrl ? (
+                          <img src={p.avatarDataUrl} alt={p.gamertag} />
+                        ) : (
+                          <span>{p.gamertag.slice(0, 1).toUpperCase()}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <div className="gf-tile-footer">
+                    <span className="gf-tile-name">{p.gamertag}</span>
+                    {p.isMuted && <span className="gf-tile-tag mute">Mute</span>}
+                    {!p.isMuted && p.hasScreenShare && <span className="gf-tile-tag live">Live</span>}
+                    {!p.isMuted && !p.hasScreenShare && p.hasCamera && <span className="gf-tile-tag cam">Cam</span>}
                   </div>
-                )}
-                <div className="discord-tile-pill">
-                  {p.gamertag}
-                  {p.hasScreenShare ? ' • Partage' : p.hasCamera ? ' • Cam' : ''}
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
 
-          {!someoneSharing && (
-            <video ref={screenVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
-          )}
-          {!cameraEnabled && (
-            <video ref={cameraVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
+            {!someoneSharing && (
+              <video ref={screenVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
+            )}
+            {!cameraEnabled && (
+              <video ref={cameraVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
+            )}
+          </div>
+
+          {participants.length === 1 && !soloLocalMedia && (
+            <div className="gf-solo-bar">
+              <button type="button" className="gf-invite-btn" onClick={() => { void handleCopyInvite(); }}>
+                {copiedInvite ? 'Lien copié' : 'Inviter dans le salon vocal'}
+              </button>
+            </div>
           )}
         </div>
       )}
