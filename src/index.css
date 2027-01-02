@@ -1188,3 +1188,104 @@ transform: translateX(-50%) translateY(0);
   aspect-ratio: 16 / 9 !important;
   border-radius: 10px;
 }
+
+/* === GF DOCK & STAGE FIX === */
+.stage-topbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+
+.stage-topbar-controls {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-left: auto;
+}
+
+/* Cache les boutons Auto / Côte à côte / Focus dans la topbar si présents */
+.layout-switcher,
+.segmented:has(button[title*="Auto"]),
+.topbar-layout-btns {
+display: none !important;
+}
+
+.chat-toggle-btn {
+margin-left: auto;
+flex-shrink: 0;
+}
+
+/* Dock du bas : pastilles rondes + mini flèche (pas de <select> brut) */
+.stage-dock select {
+display: none !important;
+}
+
+.stage-dock {
+display: inline-flex !important;
+align-items: center !important;
+gap: 10px !important;
+padding: 8px 14px !important;
+border-radius: 999px !important;
+background: rgba(13, 17, 16, 0.96) !important;
+border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.dock-circle-group {
+position: relative;
+display: inline-flex;
+align-items: center;
+gap: 2px;
+}
+
+.dock-circle-btn {
+width: 40px;
+height: 40px;
+border-radius: 999px;
+border: 1px solid rgba(255, 255, 255, 0.14);
+background: #171d1b;
+color: #f4f7f5;
+display: grid;
+place-items: center;
+cursor: pointer;
+}
+
+.dock-circle-btn.active {
+background: #c95d04;
+border-color: #c95d04;
+color: #fff;
+}
+
+.dock-circle-btn.danger {
+background: #991b1b;
+border-color: #991b1b;
+color: #fff;
+}
+
+.dock-mini-arrow {
+width: 20px;
+height: 28px;
+border-radius: 999px;
+border: 0;
+background: transparent;
+color: #cbd5e1;
+font-size: 11px;
+cursor: pointer;
+}
+
+.dock-mini-arrow:hover {
+background: rgba(255, 255, 255, 0.08);
+color: #fff;
+}
+
+/* Vidéo caméra/écran : s'assurer qu'elle n'est pas couverte par un fond opaque */
+.gf-tile video,
+.gf-tile-video {
+position: relative;
+z-index: 2;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+background: transparent;
+}
