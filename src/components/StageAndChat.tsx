@@ -106,10 +106,7 @@ const [draft, setDraft] = useState('');
   const gfAttachmentUrlsRef = useRef<Record<string, { url: string; name: string; mime: string }>>({});
 const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
-const [focusedId, setFocusedId] = useState<string | null>(null);
-const [copiedInvite, setCopiedInvite] = useState(false);
-
-const activeChannelObj = VOICE_CHANNELS.find((c) => c.id === activeChannel);
+const [focusedId, setFocusedId] = useState<string | null>(null);const activeChannelObj = VOICE_CHANNELS.find((c) => c.id === activeChannel);
 const isConnectedActive = connectedChannel === activeChannel;
 const activeMediaParticipants = participants.filter((p) => p.hasScreenShare || p.hasCamera);
 const someoneSharing = sharingScreen || participants.some((p) => p.hasScreenShare);
@@ -134,20 +131,7 @@ const trimmed = draft.trim();
 if (!trimmed) return;
 onSendMessage(trimmed);
 setDraft('');
-};
-
-const handleCopyInvite = async () => {
-try {
-  const url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(activeChannel);
-  await navigator.clipboard.writeText(url);
-  setCopiedInvite(true);
-  window.setTimeout(() => setCopiedInvite(false), 1800);
-} catch {
-  setCopiedInvite(false);
-}
-};
-
-return (
+};return (
 <div className="workspace">
   <main className="stage-area">
     <header className="stage-topbar">
@@ -439,7 +423,7 @@ return (
             <span className="chat-author">{m.author}</span>
             <span className="chat-time">{m.timestamp}</span>
           </div>
-          <div className="chat-text">{m.text}</div>
+          <div className="chat-text">{gfRenderAttachmentMessage(String((m as { text?: string; content?: string }).text ?? (m as { content?: string }).content ?? ''), gfAttachmentUrlsRef.current)}</div>
         </div>
       ))}
     </div>
