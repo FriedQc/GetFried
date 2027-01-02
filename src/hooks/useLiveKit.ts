@@ -152,8 +152,8 @@ export function useLiveKit({
         return;
       }
 
-      const tokenEndpoint = import.meta.env.VITE_LIVEKIT_TOKEN_URL as string | undefined;
-      const livekitUrl = import.meta.env.VITE_LIVEKIT_URL as string | undefined;
+      const tokenEndpoint = (import.meta.env.VITE_LIVEKIT_TOKEN_URL as string | undefined) || '/api/token';
+      const livekitUrl = (import.meta.env.VITE_LIVEKIT_URL as string | undefined) || 'wss://discord-perso-ccgna1k0.livekit.cloud';
 
       if (!tokenEndpoint || !livekitUrl) {
         setError('Configure VITE_LIVEKIT_URL et VITE_LIVEKIT_TOKEN_URL dans .env');
@@ -383,4 +383,5 @@ export function useLiveKit({
     sendChatMessage,
   };
 }
+
 
