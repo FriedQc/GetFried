@@ -1369,3 +1369,82 @@ height: 100%;
 object-fit: cover;
 display: block;
 }
+
+/* === GF DOCK ICONS & ARROWS === */
+.stage-dock {
+position: absolute !important;
+left: 50% !important;
+bottom: 20px !important;
+transform: translateX(-50%) !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+gap: 24px !important;
+padding: 0 !important;
+background: transparent !important;
+border: 0 !important;
+box-shadow: none !important;
+}
+
+.stage-dock .dock-circle-group,
+.stage-dock > div {
+display: inline-flex !important;
+align-items: center !important;
+gap: 6px !important;
+}
+
+/* Retire les libellés texte dans les boutons du dock pour ne garder que l'icône */
+.stage-dock button {
+font-size: 0 !important;
+line-height: 0 !important;
+}
+
+.stage-dock button svg,
+.stage-dock button .dock-icon,
+.stage-dock button [data-icon] {
+font-size: 18px !important;
+line-height: 1 !important;
+}
+
+.stage-dock .dock-circle-btn,
+.stage-dock button.circle,
+.stage-dock .dock-btn {
+width: 48px !important;
+height: 48px !important;
+min-width: 48px !important;
+padding: 0 !important;
+border-radius: 999px !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+}
+
+.stage-dock .dock-mini-arrow,
+.stage-dock button.arrow-btn,
+.stage-dock button[aria-label*="menu" i] {
+width: 24px !important;
+height: 24px !important;
+min-width: 24px !important;
+padding: 0 !important;
+border-radius: 999px !important;
+font-size: 12px !important;
+line-height: 1 !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+background: rgba(20, 25, 23, 0.92) !important;
+border: 1px solid rgba(255, 255, 255, 0.16) !important;
+color: #e2e8f0 !important;
+}
+
+.stage-dock .dock-circle-btn.danger,
+.stage-dock .dock-circle-btn.leave,
+.stage-dock .leave-btn,
+.stage-dock button:last-child {
+width: 48px !important;
+height: 48px !important;
+border-radius: 999px !important;
+background: #dc2626 !important;
+border-color: #dc2626 !important;
+color: #fff !important;
+}
