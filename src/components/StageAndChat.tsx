@@ -9,6 +9,8 @@ VoiceChannelId,
 } from '../types';
 import { VIDEO_PRESETS, VOICE_CHANNELS } from '../types';
 
+type StageLayoutMode = 'auto' | 'split' | 'focus';
+
 interface StageAndChatProps {
 activeChannel: VoiceChannelId;
 connectedChannel: VoiceChannelId | null;
@@ -30,6 +32,7 @@ messages: ChatMessage[];
 onChangeBitrate: (kbps: BitrateKbps) => void;
 onChangeVideoPreset: (preset: VideoPresetId) => void;
 onJoinChannel: (channelId: VoiceChannelId) => void;
+onDisconnect?: () => void;
 onToggleScreenShare: () => void;
 onToggleCamera: (deviceId?: string) => void;
 onToggleStreamAudio: (deviceId?: string) => void;
@@ -57,15 +60,32 @@ messages,
 onChangeBitrate,
 onChangeVideoPreset,
 onJoinChannel,
+onDisconnect = () => {},
 onToggleScreenShare,
 onToggleCamera,
 onToggleStreamAudio,
 onSendMessage,
 }: StageAndChatProps) {
 const [draft, setDraft] = useState('');
+const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
+const [focusedId, setFocusedId] = useState<string | null>(null);
+
 const activeChannelObj = VOICE_CHANNELS.find((c) => c.id === activeChannel);
 const isConnectedActive = connectedChannel === activeChannel;
+const activeMediaParticipants = participants.filter((p) => p.hasScreenShare || p.hasCamera);
 const someoneSharing = sharingScreen || participants.some((p) => p.hasScreenShare);
+const soloLocalMedia =
+isConnectedActive &&
+participants.length === 1 &&
+participants[0]?.isLocal &&
+(cameraEnabled || sharingScreen);
+
+const resolvedLayout: StageLayoutMode =
+layoutMode === 'auto'
+  ? activeMediaParticipants.length >= 2
+    ? 'split'
+    : 'focus'
+  : layoutMode;
 
 const handleSubmit = (e: FormEvent) => {
 e.preventDefault();
@@ -107,45 +127,18 @@ return (
           ))}
         </select>
 
-        {isConnectedActive && (
-          <>
-            <select
-              className="preset-select"
-              value={selectedCameraId}
-              onChange={(e) => onToggleCamera(e.target.value)}
-              aria-label="Caméra"
-            >
-              {videoInputs.map((cam) => (
-                <option key={cam.deviceId} value={cam.deviceId}>{cam.label}</option>
-              ))}
-            </select>
-            <button type="button" className={'btn-stage ' + (cameraEnabled ? 'active' : '')} onClick={() => onToggleCamera()}>
-              {cameraEnabled ? 'Cam ON' : 'Caméra'}
+        {isConnectedActive && activeMediaParticipants.length > 0 && (
+          <div className="layout-switcher" role="group" aria-label="Disposition">
+            <button type="button" className={layoutMode === 'auto' ? 'active' : ''} onClick={() => setLayoutMode('auto')}>
+              Auto
             </button>
-            <button
-              type="button"
-              disabled={!cameraEnabled}
-              className={'btn-stage ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
-              onClick={() => onToggleStreamAudio()}
-            >
-              {cameraEnabled ? (streamAudioEnabled ? 'Audio Stream ON' : 'Audio Stream') : 'Cam requise'}
+            <button type="button" className={layoutMode === 'split' ? 'active' : ''} onClick={() => setLayoutMode('split')}>
+              Côte à côte
             </button>
-            {cameraEnabled && (
-              <select
-                className="preset-select"
-                value={selectedStreamAudioId}
-                onChange={(e) => onToggleStreamAudio(e.target.value)}
-                aria-label="Source audio stream"
-              >
-                {audioInputs.map((m) => (
-                  <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
-                ))}
-              </select>
-            )}
-            <button type="button" className={'btn-stage ' + (sharingScreen ? 'active' : '')} onClick={onToggleScreenShare}>
-              {sharingScreen ? 'Arrêter le stream' : 'Partager écran'}
+            <button type="button" className={layoutMode === 'focus' ? 'active' : ''} onClick={() => setLayoutMode('focus')}>
+              Focus
             </button>
-          </>
+          </div>
         )}
       </div>
     </header>
@@ -153,42 +146,130 @@ return (
     {error && <div className="stage-error">{error}</div>}
 
     <div className="stage-body">
-      <div className={'video-frame ' + (someoneSharing ? 'has-stream' : '')}>
-        <video ref={screenVideoRef} autoPlay playsInline muted className={someoneSharing ? 'visible' : ''} />
-        <video ref={cameraVideoRef} autoPlay playsInline muted className={cameraEnabled && !someoneSharing ? 'camera-pip visible' : 'camera-pip'} />
+      {!isConnectedActive ? (
+        <div className="join-card">
+          <h2>{activeChannelObj?.name || 'Gaming'}</h2>
+          <p>{bitrateKbps} kbps • {VIDEO_PRESETS[videoPreset].label}</p>
+          <button type="button" className="btn-primary" disabled={connecting} onClick={() => onJoinChannel(activeChannel)}>
+            {connecting ? 'Connexion...' : 'Rejoindre le salon'}
+          </button>
+        </div>
+      ) : (
+        <div
+          className={
+            'discord-stage ' +
+            (soloLocalMedia ? 'is-solo-fullscreen ' : '') +
+            'layout-' +
+            resolvedLayout
+          }
+        >
+          {participants.map((p) => {
+            const isFocused = focusedId === p.identity;
+            const showScreen = p.isLocal && sharingScreen;
+            const showCam = p.isLocal && cameraEnabled && !sharingScreen;
+            const hasLiveMedia = showScreen || showCam || p.hasScreenShare || p.hasCamera;
 
-        {!someoneSharing && (
-          <div className="tile-stage">
-            {!isConnectedActive ? (
-              <div className="join-card">
-                <h2>{activeChannelObj?.name || 'Gaming'}</h2>
-                <p>{bitrateKbps} kbps • {VIDEO_PRESETS[videoPreset].label}</p>
-                <button type="button" className="btn-primary" disabled={connecting} onClick={() => onJoinChannel(activeChannel)}>
-                  {connecting ? 'Connexion...' : 'Rejoindre le salon'}
-                </button>
-              </div>
-            ) : (
-              <div className="square-tiles-grid">
-                {participants.map((p) => (
-                  <div key={p.identity} className={'square-tile ' + (p.isSpeaking ? 'speaking' : '')}>
-                    <div className="square-tile-avatar">
-                      {p.avatarDataUrl ? (
-                        <img src={p.avatarDataUrl} alt={p.gamertag} />
-                      ) : (
-                        <span>{p.gamertag.slice(0, 1).toUpperCase()}</span>
-                      )}
-                    </div>
-                    <div className="square-tile-name">
-                      {p.gamertag} {p.hasCamera ? '• Cam' : ''} {p.hasScreenShare ? '• Live' : ''}
-                    </div>
+            return (
+              <div
+                key={p.identity}
+                className={
+                  'discord-tile ' +
+                  (p.isSpeaking ? 'speaking ' : '') +
+                  (hasLiveMedia ? 'has-media ' : '') +
+                  (isFocused ? 'is-focused' : '')
+                }
+                onClick={() => setFocusedId(isFocused ? null : p.identity)}
+              >
+                {showScreen && (
+                  <video ref={screenVideoRef} autoPlay playsInline muted className="discord-tile-video" />
+                )}
+                {showCam && (
+                  <video ref={cameraVideoRef} autoPlay playsInline muted className="discord-tile-video" />
+                )}
+                {!showScreen && !showCam && (
+                  <div className="discord-tile-avatar">
+                    {p.avatarDataUrl ? (
+                      <img src={p.avatarDataUrl} alt={p.gamertag} />
+                    ) : (
+                      <span>{p.gamertag.slice(0, 1).toUpperCase()}</span>
+                    )}
                   </div>
-                ))}
+                )}
+                <div className="discord-tile-pill">
+                  {p.gamertag}
+                  {p.hasScreenShare ? ' • Partage' : p.hasCamera ? ' • Cam' : ''}
+                </div>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+            );
+          })}
+
+          {!someoneSharing && (
+            <video ref={screenVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
+          )}
+          {!cameraEnabled && (
+            <video ref={cameraVideoRef} autoPlay playsInline muted className="hidden-media-sink" />
+          )}
+        </div>
+      )}
     </div>
+
+    {isConnectedActive && (
+      <div className="stage-dock">
+        <select
+          className="preset-select"
+          value={selectedCameraId}
+          onChange={(e) => onToggleCamera(e.target.value)}
+          aria-label="Caméra ou OBS Virtual Camera"
+        >
+          {videoInputs.map((cam) => (
+            <option key={cam.deviceId} value={cam.deviceId}>{cam.label}</option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          className={'dock-btn ' + (cameraEnabled ? 'active' : '')}
+          onClick={() => onToggleCamera()}
+        >
+          {cameraEnabled ? 'Cam ON' : 'Caméra'}
+        </button>
+
+        <button
+          type="button"
+          disabled={!cameraEnabled}
+          className={'dock-btn ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
+          onClick={() => onToggleStreamAudio()}
+          title={cameraEnabled ? 'Entrée audio du stream' : 'Active la caméra pour activer Audio Stream'}
+        >
+          {cameraEnabled ? (streamAudioEnabled ? 'Audio Stream ON' : 'Audio Stream') : 'Audio Stream (Cam)'}
+        </button>
+
+        {cameraEnabled && (
+          <select
+            className="preset-select"
+            value={selectedStreamAudioId}
+            onChange={(e) => onToggleStreamAudio(e.target.value)}
+            aria-label="Entrée audio stream"
+          >
+            {audioInputs.map((m) => (
+              <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
+            ))}
+          </select>
+        )}
+
+        <button
+          type="button"
+          className={'dock-btn ' + (sharingScreen ? 'active' : '')}
+          onClick={onToggleScreenShare}
+        >
+          {sharingScreen ? 'Arrêter Live' : 'Partager écran'}
+        </button>
+
+        <button type="button" className="dock-btn danger" onClick={onDisconnect}>
+          Quitter
+        </button>
+      </div>
+    )}
   </main>
 
   <aside className="chat-panel">
