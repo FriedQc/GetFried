@@ -1079,3 +1079,21 @@ opacity: 1;
 pointer-events: auto;
 transform: translateX(-50%) translateY(0);
 }
+
+/* === GF BANNIERE HEADER === */
+.sidebar-header.is-banner {
+  height: 58px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d1110;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand-banner {
+  width: 100%;
+  max-height: 46px;
+  object-fit: contain;
+  border-radius: 6px;
+}

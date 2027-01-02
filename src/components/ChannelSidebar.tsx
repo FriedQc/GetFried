@@ -69,10 +69,9 @@ return () => window.clearInterval(id);
 
 return (
 <aside className="sidebar">
-  <div className="sidebar-header">
-    <span className="brand-mark">GF</span>
-    <span className="brand-title">GetFried</span>
-  </div>
+  <div className="sidebar-header is-banner">
+        <img src="/Banniere.jpeg" alt="GetFried" className="sidebar-brand-banner" />
+      </div>
 
   <div className="channel-section-title">Salons vocaux</div>
   <div className="channel-list">
