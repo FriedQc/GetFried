@@ -1749,3 +1749,43 @@ text-align: left !important;
 background: rgba(16, 185, 129, 0.18) !important;
 color: #ffffff !important;
 }
+
+/* === GF CHAT BOTTOM DOCK V2 === */
+aside:has(.chat-form) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+.chat-form {
+  margin-top: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.chat-form input[type="text"] {
+  flex: 1 1 auto !important;
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+}
+.chat-form .btn-primary {
+  min-height: 44px !important;
+  padding: 0 16px !important;
+  white-space: nowrap !important;
+}
+.gf-attach-btn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 10px !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}

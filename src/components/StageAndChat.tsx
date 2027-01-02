@@ -410,7 +410,25 @@ return (
       ))}
     </div>
     <form className="chat-form" onSubmit={handleSubmit}>
-      <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Écrire un message..." />
+      <input
+                type="file"
+                id="gf-chat-file-input"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setDraft((prev) => (prev ? `${prev} [Fichier : ${file.name}]` : `[Fichier : ${file.name}]`));
+                  e.currentTarget.value = '';
+                }}
+              />
+              <button
+                type="button"
+                className="gf-attach-btn"
+                title="Joindre un fichier"
+                aria-label="Joindre un fichier"
+                onClick={() => document.getElementById('gf-chat-file-input')?.click()}
+              >+</button>
+              <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Écrire un message..." />
       <button type="submit" className="btn-primary">Envoyer</button>
     </form>
   </aside>
