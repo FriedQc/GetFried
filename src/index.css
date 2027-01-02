@@ -1448,3 +1448,50 @@ background: #dc2626 !important;
 border-color: #dc2626 !important;
 color: #fff !important;
 }
+
+/* === GF DOCK REAL ICONS & CAM === */
+.stage-dock {
+position: absolute !important;
+left: 50% !important;
+bottom: 20px !important;
+transform: translateX(-50%) !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+gap: 22px !important;
+padding: 8px 14px !important;
+background: rgba(13, 17, 16, 0.92) !important;
+border: 1px solid rgba(255, 255, 255, 0.12) !important;
+border-radius: 999px !important;
+}
+
+.stage-dock button {
+font-size: 13px !important;
+line-height: 1 !important;
+}
+
+.gf-cam-bar {
+position: fixed;
+left: 50%;
+bottom: 76px;
+transform: translateX(-50%);
+z-index: 40;
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 6px 10px;
+border-radius: 10px;
+background: #0d1110;
+border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.gf-cam-bar select,
+.gf-cam-bar button {
+background: #171d1b;
+color: #f4f7f5;
+border: 1px solid rgba(255, 255, 255, 0.16);
+border-radius: 6px;
+padding: 4px 8px;
+font-size: 12px;
+cursor: pointer;
+}

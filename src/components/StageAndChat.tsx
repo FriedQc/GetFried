@@ -1,3 +1,4 @@
+import { CameraPickerBar } from './CameraPickerBar';
 import { useState, type FormEvent, type RefObject } from 'react';
 import type {
 BitrateKbps,
@@ -115,6 +116,7 @@ return (
   <main className="stage-area">
     <header className="stage-topbar">
       <div className="stage-title">
+      <CameraPickerBar />
         <span># {activeChannelObj?.name || 'Gaming'}</span>
         <span className="stage-badge">
           {isConnectedActive ? participants.length + ' en vocal' : 'Aperçu du salon'}
