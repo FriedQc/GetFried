@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type RefObject } from 'react';
+import { useState, type FormEvent, type RefObject, useRef } from 'react';
 import type {
 BitrateKbps,
 ChatMessage,
@@ -68,7 +68,7 @@ onSendMessage,
 }: StageAndChatProps) {
   const [dockMenu, setDockMenu] = useState<'cam' | 'audio' | 'screen' | null>(null);
 const [draft, setDraft] = useState('');
-  const gfAttachmentUrlsRef = React.useRef<Record<string, { url: string; name: string; mime: string }>>({});
+  const gfAttachmentUrlsRef = useRef<Record<string, { url: string; name: string; mime: string }>>({});
 const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
 const [focusedId, setFocusedId] = useState<string | null>(null);
