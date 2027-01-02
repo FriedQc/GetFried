@@ -67,6 +67,7 @@ onToggleStreamAudio,
 onSendMessage,
 }: StageAndChatProps) {
 const [draft, setDraft] = useState('');
+  const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
 const [focusedId, setFocusedId] = useState<string | null>(null);
 
@@ -126,6 +127,16 @@ return (
             <option key={preset.id} value={preset.id}>{preset.label}</option>
           ))}
         </select>
+
+            <button
+          type="button"
+          className={'chat-toggle-btn ' + (chatOpen ? 'active' : '')}
+          onClick={() => setChatOpen((prev) => !prev)}
+          aria-expanded={chatOpen}
+          title={chatOpen ? 'Fermer le chat du salon' : 'Ouvrir le chat du salon'}
+        >
+          {chatOpen ? 'Masquer chat' : 'Chat'}
+        </button>
 
         {isConnectedActive && activeMediaParticipants.length > 0 && (
           <div className="layout-switcher" role="group" aria-label="Disposition">
@@ -276,7 +287,7 @@ return (
     </div>
   </main>
 
-  <aside className="chat-panel">
+  <aside className={'chat-panel ' + (chatOpen ? 'is-open' : 'is-closed')}>
     <div className="chat-header">Chat du salon</div>
     <div className="chat-messages">
       {messages.map((m) => (
