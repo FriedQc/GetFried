@@ -1495,3 +1495,57 @@ padding: 4px 8px;
 font-size: 12px;
 cursor: pointer;
 }
+
+/* === GF TILE VIDEO & ICON DOCK === */
+.gf-cam-bar {
+display: none !important;
+}
+
+.gf-tile {
+position: relative !important;
+overflow: hidden !important;
+}
+
+.gf-tile video,
+.gf-tile-video,
+.gf-tile canvas {
+position: absolute !important;
+inset: 0 !important;
+width: 100% !important;
+height: 100% !important;
+object-fit: cover !important;
+z-index: 2 !important;
+}
+
+.gf-tile .gf-tile-label,
+.gf-tile .tile-name,
+.gf-tile [class*="name"] {
+position: relative;
+z-index: 5;
+}
+
+.stage-dock {
+position: absolute !important;
+left: 50% !important;
+bottom: 20px !important;
+transform: translateX(-50%) !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+gap: 20px !important;
+padding: 0 !important;
+background: transparent !important;
+border: 0 !important;
+}
+
+.stage-dock button {
+font-size: 0 !important;
+line-height: 0 !important;
+}
+
+.stage-dock button svg,
+.stage-dock button img {
+width: 20px !important;
+height: 20px !important;
+display: block !important;
+}
