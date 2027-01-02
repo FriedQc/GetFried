@@ -39,6 +39,41 @@ onToggleStreamAudio: (deviceId?: string) => void;
 onSendMessage: (text: string) => void;
 }
 
+function gfRenderAttachmentMessage(raw: string, map: Record<string, { url: string; name: string; mime: string }>) {
+  const re = /\[Fichier:([^:\]]+):([^\]]+)\]/g;
+  const nodes: Array<{ type: 'text'; value: string } | { type: 'file'; id: string; name: string }> = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(raw)) !== null) {
+    if (m.index > last) nodes.push({ type: 'text', value: raw.slice(last, m.index) });
+    nodes.push({ type: 'file', id: m[1], name: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < raw.length) nodes.push({ type: 'text', value: raw.slice(last) });
+  if (!nodes.some((n) => n.type === 'file')) return raw;
+  return (
+    <span className="gf-chat-attachment">
+      {nodes.map((n, i) => {
+        if (n.type === 'text') return <span key={i}>{n.value}</span>;
+        const att = map[n.id];
+        if (!att) return <span key={i} className="gf-chat-attachment-link">{n.name}</span>;
+        return (
+          <span key={i} className="gf-chat-attachment-card">
+            {att.mime.startsWith('image/') && (
+              <a href={att.url} target="_blank" rel="noreferrer">
+                <img src={att.url} alt={n.name} className="gf-chat-attachment-img" />
+              </a>
+            )}
+            <a href={att.url} download={n.name} target="_blank" rel="noreferrer" className="gf-chat-attachment-link">
+              Ouvrir / Télécharger {n.name}
+            </a>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function StageAndChat({
 activeChannel,
 connectedChannel,
@@ -251,9 +286,7 @@ return (
 
           {participants.length === 1 && !soloLocalMedia && (
             <div className="gf-solo-bar">
-              <button type="button" className="gf-invite-btn" onClick={() => { void handleCopyInvite(); }}>
-                {copiedInvite ? 'Lien copié' : 'Inviter dans le salon vocal'}
-              </button>
+              
             </div>
           )}
         </div>
