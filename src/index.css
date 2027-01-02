@@ -1289,3 +1289,83 @@ object-fit: cover;
 display: block;
 background: transparent;
 }
+
+/* === GF CIRCLE DOCK & CAM FIX === */
+.stage-dock,
+.stage-dock > div,
+.dock-circle-group {
+background: transparent !important;
+border: 0 !important;
+box-shadow: none !important;
+backdrop-filter: none !important;
+}
+
+.stage-dock {
+display: inline-flex !important;
+align-items: center !important;
+gap: 12px !important;
+padding: 0 !important;
+}
+
+.dock-circle-group {
+position: relative;
+display: inline-flex;
+align-items: center;
+gap: 4px;
+}
+
+.dock-circle-btn,
+.stage-dock button.circle,
+.stage-dock .dock-btn {
+width: 48px !important;
+height: 48px !important;
+min-width: 48px !important;
+padding: 0 !important;
+border-radius: 999px !important;
+border: 1px solid rgba(255, 255, 255, 0.16) !important;
+background: #141917 !important;
+color: #f4f7f5 !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+}
+
+.dock-circle-btn.active,
+.stage-dock .dock-btn.active {
+background: #c95d04 !important;
+border-color: #c95d04 !important;
+color: #fff !important;
+}
+
+.dock-circle-btn.danger,
+.dock-circle-btn.leave,
+.stage-dock .leave-btn,
+.stage-dock button:last-child {
+width: 48px !important;
+height: 48px !important;
+border-radius: 999px !important;
+background: #dc2626 !important;
+border-color: #dc2626 !important;
+color: #fff !important;
+}
+
+.dock-mini-arrow {
+width: 22px !important;
+height: 22px !important;
+padding: 0 !important;
+border-radius: 999px !important;
+background: rgba(20, 25, 23, 0.92) !important;
+border: 1px solid rgba(255, 255, 255, 0.14) !important;
+color: #e2e8f0 !important;
+font-size: 11px !important;
+}
+
+.gf-tile video,
+.gf-tile-video {
+position: relative;
+z-index: 3;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
