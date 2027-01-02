@@ -66,6 +66,7 @@ onToggleCamera,
 onToggleStreamAudio,
 onSendMessage,
 }: StageAndChatProps) {
+  const [dockMenu, setDockMenu] = useState<'cam' | 'audio' | 'screen' | null>(null);
 const [draft, setDraft] = useState('');
 const [chatOpen, setChatOpen] = useState(true);
 const [layoutMode, setLayoutMode] = useState<StageLayoutMode>('auto');
@@ -258,60 +259,129 @@ return (
       )}
 
       {isConnectedActive && (
-        <div className="stage-dock">
-          <select
-            className="preset-select"
-            value={selectedCameraId}
-            onChange={(e) => onToggleCamera(e.target.value)}
-            aria-label="Caméra ou OBS Virtual Camera"
-          >
-            {videoInputs.map((cam) => (
-              <option key={cam.deviceId} value={cam.deviceId}>{cam.label}</option>
-            ))}
-          </select>
+    <div className="stage-dock">
+      <div className="gf-dock-group">
+        <button
+          type="button"
+          className={'gf-circle-btn ' + (cameraEnabled ? 'active' : '')}
+          onClick={() => { setDockMenu(null); onToggleCamera(selectedCameraId || undefined); }}
+          aria-label={cameraEnabled ? 'Couper la caméra' : 'Activer la caméra'}
+          title={cameraEnabled ? 'Caméra ON' : 'Caméra'}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M23 7l-7 5 7 5V7z" />
+            <rect x="1" y="5" width="15" height="14" rx="2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="gf-arrow-btn"
+          aria-label="Choisir la caméra"
+          onClick={() => setDockMenu((m) => (m === 'cam' ? null : 'cam'))}
+        >
+          ▾
+        </button>
+        {dockMenu === 'cam' && (
+          <div className="gf-dock-popover">
+            <select
+              className="preset-select"
+              value={selectedCameraId}
+              onChange={(e) => {
+                const id = e.target.value;
+                if (cameraEnabled) {
+                  onToggleCamera(id);
+                } else {
+                  onToggleCamera(id);
+                }
+                setDockMenu(null);
+              }}
+              aria-label="Caméra ou OBS Virtual Camera"
+            >
+              {videoInputs.map((cam) => (
+                <option key={cam.deviceId} value={cam.deviceId}>{cam.label || 'Caméra'}</option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
 
-          <button
-            type="button"
-            className={'dock-btn ' + (cameraEnabled ? 'active' : '')}
-            onClick={() => onToggleCamera()}
-          >
-            {cameraEnabled ? 'Cam ON' : 'Caméra'}
-          </button>
-
-          <button
-            type="button"
-            disabled={!cameraEnabled}
-            className={'dock-btn ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
-            onClick={() => onToggleStreamAudio()}
-            title={cameraEnabled ? 'Entrée audio du stream' : 'Active la caméra pour activer Audio Stream'}
-          >
-            {cameraEnabled ? (streamAudioEnabled ? 'Audio Stream ON' : 'Audio Stream') : 'Audio Stream (Cam)'}
-          </button>
-
-          {cameraEnabled && (
+      <div className="gf-dock-group">
+        <button
+          type="button"
+          disabled={!cameraEnabled}
+          className={'gf-circle-btn ' + (cameraEnabled && streamAudioEnabled ? 'active' : '')}
+          onClick={() => { setDockMenu(null); onToggleStreamAudio(selectedStreamAudioId || undefined); }}
+          aria-label="Audio du stream"
+          title={cameraEnabled ? 'Entrée audio du stream' : 'Active la caméra pour Audio Stream'}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          disabled={!cameraEnabled}
+          className="gf-arrow-btn"
+          aria-label="Entrée audio stream"
+          onClick={() => setDockMenu((m) => (m === 'audio' ? null : 'audio'))}
+        >
+          ▾
+        </button>
+        {dockMenu === 'audio' && cameraEnabled && (
+          <div className="gf-dock-popover">
             <select
               className="preset-select"
               value={selectedStreamAudioId}
-              onChange={(e) => onToggleStreamAudio(e.target.value)}
+              onChange={(e) => {
+                onToggleStreamAudio(e.target.value);
+                setDockMenu(null);
+              }}
               aria-label="Entrée audio stream"
             >
               {audioInputs.map((m) => (
-                <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
+                <option key={m.deviceId} value={m.deviceId}>{m.label || 'Entrée audio'}</option>
               ))}
             </select>
-          )}
+          </div>
+        )}
+      </div>
 
-          <button
-            type="button"
-            className={'dock-btn ' + (sharingScreen ? 'active' : '')}
-            onClick={onToggleScreenShare}
-          >
-            {sharingScreen ? 'Arrêter Live' : 'Partager écran'}
-          </button>
+      <div className="gf-dock-group">
+        <button
+          type="button"
+          className={'gf-circle-btn ' + (sharingScreen ? 'active' : '')}
+          onClick={() => { setDockMenu(null); onToggleScreenShare(); }}
+          aria-label={sharingScreen ? 'Arrêter le partage' : 'Partager écran'}
+          title={sharingScreen ? 'Arrêter Live' : 'Partager écran'}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="gf-arrow-btn"
+          aria-label="Options partage écran"
+          onClick={() => setDockMenu((m) => (m === 'screen' ? null : 'screen'))}
+        >
+          ▾
+        </button>
+      </div>
 
-          <button type="button" className="dock-btn danger" onClick={onDisconnect}>
-            Quitter
-          </button>
+      <button
+        type="button"
+        className="gf-circle-btn is-hangup"
+        onClick={onDisconnect}
+        aria-label="Quitter"
+        title="Quitter"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
+          <line x1="23" y1="1" x2="1" y2="23" />
+        </svg>
+      </button>
         </div>
       )}
     </div>
