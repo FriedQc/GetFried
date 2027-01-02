@@ -423,6 +423,7 @@ document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach(
   async (deviceId?: string) => {
     const room = roomRef.current;
     if (!room) return;
+    const storageKey = 'getfried_last_camera_id';
     if (cameraEnabled && !deviceId) {
       await room.localParticipant.setCameraEnabled(false).catch(() => {});
       setCameraEnabled(false);
@@ -436,9 +437,19 @@ document.querySelectorAll<HTMLAudioElement>('audio[data-lk-audio="1"]').forEach(
     }
     const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
     const cams = devs.filter((d) => d.kind === 'videoinput');
+    const savedId = (() => { try { return localStorage.getItem(storageKey) || ''; } catch { return ''; } })();
+    const savedCam = cams.find((d) => d.deviceId === savedId);
     const physical = cams.find((d) => !/obs|virtual/i.test(d.label));
-    const target = deviceId || physical?.deviceId || selectedCameraId || cams[0]?.deviceId;
-    if (target) setSelectedCameraId(target);
+    const target =
+      deviceId ||
+      savedCam?.deviceId ||
+      physical?.deviceId ||
+      selectedCameraId ||
+      cams[0]?.deviceId;
+    if (target) {
+      setSelectedCameraId(target);
+      try { localStorage.setItem(storageKey, target); } catch {}
+    }
     try {
       const prevPub = room.localParticipant.getTrackPublication(Track.Source.Camera);
       if (prevPub?.videoTrack && cameraVideoRef.current) {
