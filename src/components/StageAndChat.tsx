@@ -282,27 +282,22 @@ return (
           ▾
         </button>
         {dockMenu === 'cam' && (
-          <div className="gf-dock-popover">
-            <select
-              className="preset-select"
-              value={selectedCameraId}
-              onChange={(e) => {
-                const id = e.target.value;
-                if (cameraEnabled) {
-                  onToggleCamera(id);
-                } else {
-                  onToggleCamera(id);
-                }
-                setDockMenu(null);
-              }}
-              aria-label="Caméra ou OBS Virtual Camera"
-            >
-              {videoInputs.map((cam) => (
-                <option key={cam.deviceId} value={cam.deviceId}>{cam.label || 'Caméra'}</option>
-              ))}
-            </select>
-          </div>
-        )}
+<div className="gf-dock-popover" role="menu">
+  {videoInputs.map((cam, i) => (
+    <button
+      key={cam.deviceId || i}
+      type="button"
+      className={'gf-dock-option ' + (selectedCameraId === cam.deviceId ? 'is-selected' : '')}
+      onClick={() => {
+        onToggleCamera(cam.deviceId);
+        setDockMenu(null);
+      }}
+    >
+      {cam.label || ('Caméra ' + (i + 1))}
+    </button>
+  ))}
+</div>
+)}
       </div>
 
       <div className="gf-dock-group">
@@ -328,23 +323,23 @@ return (
         >
           ▾
         </button>
-        {dockMenu === 'audio' && cameraEnabled && (
-          <div className="gf-dock-popover">
-            <select
-              className="preset-select"
-              value={selectedStreamAudioId}
-              onChange={(e) => {
-                onToggleStreamAudio(e.target.value);
-                setDockMenu(null);
-              }}
-              aria-label="Entrée audio stream"
-            >
-              {audioInputs.map((m) => (
-                <option key={m.deviceId} value={m.deviceId}>{m.label || 'Entrée audio'}</option>
-              ))}
-            </select>
-          </div>
-        )}
+        {dockMenu === 'audio' && (
+<div className="gf-dock-popover" role="menu">
+  {audioInputs.map((m, i) => (
+    <button
+      key={m.deviceId || i}
+      type="button"
+      className={'gf-dock-option ' + (selectedStreamAudioId === m.deviceId ? 'is-selected' : '')}
+      onClick={() => {
+        onToggleStreamAudio(m.deviceId);
+        setDockMenu(null);
+      }}
+    >
+      {m.label || ('Entrée audio ' + (i + 1))}
+    </button>
+  ))}
+</div>
+)}
       </div>
 
       <div className="gf-dock-group">
@@ -368,6 +363,20 @@ return (
         >
           ▾
         </button>
+{dockMenu === 'screen' && (
+<div className="gf-dock-popover" role="menu">
+  <button
+    type="button"
+    className="gf-dock-option"
+    onClick={() => {
+      setDockMenu(null);
+      onToggleScreenShare();
+    }}
+  >
+    {sharingScreen ? 'Changer de fenêtre / écran' : 'Choisir un écran ou fenêtre'}
+  </button>
+</div>
+)}
       </div>
 
       <button
