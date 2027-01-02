@@ -1706,3 +1706,46 @@ cursor: pointer !important;
 background: rgba(16, 185, 129, 0.18) !important;
 color: #ffffff !important;
 }
+
+/* === GF DOCK NO RED ARROWS === */
+.stage-dock button:last-child:not(.is-hangup),
+.stage-dock .gf-arrow-btn,
+.stage-dock .gf-arrow-btn:last-child,
+.stage-dock .gf-dock-popover button,
+.stage-dock .gf-dock-popover button:last-child,
+.stage-dock .gf-dock-option,
+.stage-dock .gf-dock-option:last-child {
+width: auto !important;
+height: auto !important;
+background: #141917 !important;
+border-color: rgba(255, 255, 255, 0.16) !important;
+color: #e2e8f0 !important;
+}
+
+.stage-dock .gf-arrow-btn,
+.stage-dock .gf-arrow-btn:last-child {
+width: 26px !important;
+height: 26px !important;
+border-radius: 999px !important;
+padding: 0 !important;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+}
+
+.stage-dock .gf-dock-popover button,
+.stage-dock .gf-dock-option {
+width: 100% !important;
+border: 0 !important;
+border-radius: 7px !important;
+padding: 8px 10px !important;
+background: transparent !important;
+text-align: left !important;
+}
+
+.stage-dock .gf-dock-popover button:hover,
+.stage-dock .gf-dock-option:hover,
+.stage-dock .gf-dock-option.is-selected {
+background: rgba(16, 185, 129, 0.18) !important;
+color: #ffffff !important;
+}
